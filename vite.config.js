@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
       cssCodeSplit: !single,
       rollupOptions: single
         ? { input: 'index.html', output: { inlineDynamicImports: true } }
-        : { input: { main: 'index.html', bilan: 'bilan.html' } }
+        : { input: { main: 'slides-privfl.html', bilan: 'bilan.html' } }
     }
   };
 });
