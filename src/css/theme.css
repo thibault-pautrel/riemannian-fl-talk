@@ -563,3 +563,12 @@
 .terms.lg .term{ padding:14px 0; }
 .terms.lg .term .nm{ font-size:26px; }
 .terms.lg .term .ds{ font-size:22px; margin-top:4px; }
+.me-id .theme ul.geo{ list-style:none; margin:10px 0 0; padding:0; }
+.me-id .theme ul.geo li{ margin:4px 0; padding:0; font-size:23px; }
+.me-id .theme ul.geo li::before{ display:none; }
+.me-id .theme ul.geo .k{ display:inline-block; min-width:128px; font-weight:700; color:var(--c1); }
+.me-lines .group{ padding:16px 22px 6px; margin-bottom:22px; border-left:4px solid var(--rule); }
+.me-lines .group.main{ background:#F4F7F9; border-left-color:var(--c1); }
+.me-lines .group .line{ padding:12px 0; border-bottom:none; }
+.me-lines .group .eyebrow{ font-size:15px; margin-bottom:4px; }
+.me-lines .group.main .tt{ color:var(--c1); }

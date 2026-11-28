@@ -15,7 +15,7 @@ const ZW = 980, ZH = ZW * CH / CW;
 const L = {
   bimap: { x: 224,  w: 214, label: 'BiMap(W_ℓ)', sub: 'W_ℓ ∈ St(d_{ℓ−1}, d_ℓ)', color: COL.bimap, tint: COL.bimapT },
   reeig: { x: 476,  w: 214, label: 'ReEig(ε_ℓ)', sub: 'λ ↦ max(ε_ℓ, λ)',         color: COL.reeig, tint: COL.reeigT },
-  bn:    { x: 728,  w: 200, label: 'BatchNorm',  sub: 'recentre at I',          color: COL.bn,    tint: COL.bnT },
+  bn:    { x: 728,  w: 200, label: 'BatchNorm',  sub: 'optional',               color: COL.bn,    tint: '#FCF5F9', dash: '9 6', bar: 0 },
   log:   { x: 1000, w: 170, label: 'LogEig',     sub: 'λ ↦ log λ',              color: COL.log,   tint: COL.logT },
   fc:    { x: 1350, w: 210, label: 'FC',         sub: 'ξ, β',                   color: COL.fc,    tint: COL.fcT }
 };
@@ -68,9 +68,9 @@ const CARDS = {
     </svg>`
   },
   bn: {
-    tag: 'Riemannian batch norm',
-    eq: '$X \\mapsto G^{-1/2}\\,X\\,G^{-1/2}$',
-    body: '$G$: Riemannian mean of the batch. Every batch is recentred at $I$. Size unchanged.',
+    tag: 'optional · GAH mean (Gallet et al., 2027)',
+    eq: '$X \\mapsto \\Gamma\\,G^{-1/2}XG^{-1/2}\\,\\Gamma,\\quad G=A\\,\\#_{1/2}\\,H$',
+    body: '$G$: geometric mean of the arithmetic mean $A$ and the harmonic mean $H$ of the batch, in closed form. $\\Gamma$: learned bias. Size unchanged.',
     art: `<svg viewBox="0 0 320 120">${ARROW('bn-a')}
       <ellipse cx="80" cy="60" rx="66" ry="44" fill="#F8EAF2" stroke="#CC79A7" stroke-width="1"/>
       ${[[50, 40], [72, 30], [95, 46], [60, 70], [88, 78], [108, 62], [40, 58]].map(([x, y]) =>
@@ -87,15 +87,15 @@ const CARDS = {
   },
   log: {
     tag: 'no learnable parameter',
-    eq: '$X = U\\log(\\Lambda)\\,U^{\\top}$, then $\\mathrm{Vech}(X)$',
-    body: 'The matrix logarithm flattens the cone into the symmetric matrices. Vech keeps the upper triangle.',
+    eq: '$X = U\\log(\\Lambda)\\,U^{\\top}$',
+    body: 'The matrix logarithm flattens the cone into the symmetric matrices, a vector space. Size unchanged.',
     art: `<svg viewBox="0 0 320 120">${ARROW('lg-a')}
-      ${mat(symMatrix(5, 21), 14, 16, 84)}
-      <path d="M108 58H140" stroke="#243B54" stroke-width="1.4" marker-end="url(#lg-a)"/>
-      <text x="124" y="48" text-anchor="middle" font-size="13" fill="#707F8F">Vech</text>
-      ${Array.from({ length: 15 }, (_, i) => `<rect x="${158 + i * 10}" y="46" width="10" height="24"
-        fill="${red(symMatrix(5, 21)[Math.floor(i / 3)][i % 5])}" stroke="#fff" stroke-width=".6"/>`).join('')}
-      <text x="232" y="96" text-anchor="middle" font-size="13" fill="#707F8F">d(d+1)/2 entries</text>
+      ${mat(symMatrix(5, 21), 24, 16, 84)}
+      <path d="M124 58H184" stroke="#243B54" stroke-width="1.4" marker-end="url(#lg-a)"/>
+      <text x="154" y="48" text-anchor="middle" font-size="13" fill="#707F8F">log</text>
+      ${mat(symMatrix(5, 23), 206, 16, 84)}
+      <text x="66" y="114" text-anchor="middle" font-size="13" fill="#707F8F">SPD</text>
+      <text x="248" y="114" text-anchor="middle" font-size="13" fill="#707F8F">symmetric</text>
     </svg>`
   },
   fc: {
@@ -155,15 +155,15 @@ export default function spdnetArch(el) {
   const TY = BY + BH + 112;
   const track = sc.g(g);
   sc.node(track, 'line', { x1: 40, y1: TY, x2: 1700, y2: TY, stroke: '#DCE3E8', 'stroke-width': 1.2 });
-  rich(sc, track, 40, TY + 116, 'size of the representation after each layer · grey: BNCI2014-001', { anchor: 'start', size: 16, fill: COL.slate, mono: true });
+  rich(sc, track, 40, TY + 116, 'size of the representation after each layer · grey: Weibo2014', { anchor: 'start', size: 16, fill: COL.slate, mono: true });
   const STOPS = [
-    { x: 104,  sz: 58, kind: 'mat', n: 6, lab: 'C × C',             ex: '22 × 22' },
-    { x: 457,  sz: 42, kind: 'mat', n: 4, lab: 'd_ℓ × d_ℓ',         ex: '16 × 16' },
-    { x: 709,  sz: 42, kind: 'mat', n: 4, lab: 'd_ℓ × d_ℓ',         ex: '16 × 16' },
-    { x: 964,  sz: 42, kind: 'mat', n: 4, lab: 'd_L × d_L',         ex: '16 × 16' },
-    { x: 1205, sz: 42, kind: 'mat', n: 4, lab: 'd_L × d_L',         ex: '16 × 16' },
-    { x: 1308, sz: 64, kind: 'vec', n: 10, lab: 'd_L(d_L+1)/2',     ex: '136' },
-    { x: 1640, sz: 22, kind: 'vec', n: 4, lab: 'K',                  ex: '4' }
+    { x: 104,  sz: 66, kind: 'mat', n: 7, lab: 'C × C',             ex: '60 × 60' },
+    { x: 457,  sz: 36, kind: 'mat', n: 4, lab: 'd_ℓ × d_ℓ',         ex: '20 × 20' },
+    { x: 709,  sz: 36, kind: 'mat', n: 4, lab: 'd_ℓ × d_ℓ',         ex: '20 × 20' },
+    { x: 964,  sz: 36, kind: 'mat', n: 4, lab: 'd_L × d_L',         ex: '20 × 20' },
+    { x: 1205, sz: 36, kind: 'mat', n: 4, lab: 'd_L × d_L',         ex: '20 × 20' },
+    { x: 1308, sz: 70, kind: 'vec', n: 10, lab: 'd_L(d_L+1)/2',     ex: '210' },
+    { x: 1640, sz: 28, kind: 'vec', n: 7, lab: 'K',                  ex: '7' }
   ];
   STOPS.forEach((s, i) => {
     if (s.kind === 'mat') {

@@ -98,18 +98,20 @@ export default function riemProposed(el) {
   const tanArr = SAMP.map((s, k) => sc.node('vectors', 'line', {
     stroke: k === IZ ? D_COL : k === IZP ? N_COL : SLATE,
     'stroke-width': k === IZ || k === IZP ? 2.6 : 1.6,
-    'stroke-dasharray': k === IZP ? '7 5' : 'none',
+    'stroke-dasharray': 'none',
     'marker-end': sc.arrow(k === IZ ? 'navy' : k === IZP ? 'accent' : 'slate'),
     opacity: 0 }));
 
+  // violet: averages and released vectors, solid, with a dot at the tip
+  // coloured by the record they contain (blue z, red z')
   const mD = sc.node('vectors', 'line', {
-    stroke: MEAN, 'stroke-width': 3, 'marker-end': sc.arrow('mean'), opacity: 0 });
+    stroke: MEAN, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 });
   const mN = sc.node('vectors', 'line', {
-    stroke: MEAN, 'stroke-width': 2.4, 'stroke-dasharray': '7 5',
-    'marker-end': sc.arrow('mean'), opacity: 0 });
+    stroke: MEAN, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 });
   const relN = sc.node('vectors', 'line', {
-    stroke: MEAN, 'stroke-width': 2.6, 'stroke-dasharray': '7 5',
-    'marker-end': sc.arrow('mean'), opacity: 0 });
+    stroke: MEAN, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 });
+  const tipMD = sc.node('dots', 'circle', { r: 6, fill: D_COL, stroke: '#fff', 'stroke-width': 1.6, opacity: 0 });
+  const tipMN = sc.node('dots', 'circle', { r: 6, fill: N_COL, stroke: '#fff', 'stroke-width': 1.6, opacity: 0 });
   const tipD = sc.node('dots', 'circle', { r: 6, fill: D_COL, stroke: '#fff',
                                            'stroke-width': 1.6, opacity: 0 });
   const tipN = sc.node('dots', 'circle', { r: 6, fill: N_COL, stroke: '#fff',
@@ -121,7 +123,7 @@ export default function riemProposed(el) {
     stroke: NAVY, 'stroke-opacity': .35, 'stroke-width': 1,
     'stroke-dasharray': '3 4', opacity: 0 });
   const rel = sc.node('vectors', 'line', {
-    stroke: MEAN, 'stroke-width': 3.2, 'marker-end': sc.arrow('mean'), opacity: 0 });
+    stroke: MEAN, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 });
 
 
   const hTh = sc.handle('dots', NAVY);
@@ -224,6 +226,10 @@ export default function riemProposed(el) {
     mN.setAttribute('x2', qn.x); mN.setAttribute('y2', qn.y);
     mN.setAttribute('opacity', g2 > .7 ? 1 : 0);
     mN.setAttribute('stroke-opacity', g3 > .3 ? .3 : 1);
+    tipMD.setAttribute('cx', qa.x); tipMD.setAttribute('cy', qa.y);
+    tipMD.setAttribute('opacity', g2 > .5 ? (g3 > .3 ? .3 : 1) : 0);
+    tipMN.setAttribute('cx', qn.x); tipMN.setAttribute('cy', qn.y);
+    tipMN.setAttribute('opacity', g2 > .7 ? (g3 > .3 ? .3 : 1) : 0);
 
     // ---- an ambient Gaussian, then its projection
     const sd = sigma * 2 * C / BB * 3.2;      // magnified, the scale is not the point

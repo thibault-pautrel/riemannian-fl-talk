@@ -146,10 +146,10 @@ export function archPair(el) {
     rich(sc, e, 105, y + h + 28, 'raw trial X', { size: 16, fill: COL.slate });
     arrow(sc, e, 178, BAND.x + 6, mid);
     layerBox(sc, e, { x: BAND.x + 16, y, w: 400, h, label: 'Temporal + spatial conv', sub: 'BN · ELU · pool · dropout',
-                      size: 24, color: '#009E73', tint: '#E4F5EE' });
+                      size: 24, color: COL.bimap, tint: COL.bimapT });
     arrow(sc, e, BAND.x + 422, BAND.x + 452, mid);
     layerBox(sc, e, { x: BAND.x + 458, y, w: 360, h, label: 'Separable conv', sub: 'BN · ELU · pool · dropout',
-                      size: 24, color: '#009E73', tint: '#E4F5EE' });
+                      size: 24, color: COL.bimap, tint: COL.bimapT });
     arrow(sc, e, BAND.x + 824, 1102, mid);
     sc.node(e, 'circle', { cx: 1134, cy: mid, r: 30, fill: NONE_T, stroke: NONE });
     rich(sc, e, 1134, mid + 5, 'flatten', { size: 13, fill: COL.slate, weight: 600 });

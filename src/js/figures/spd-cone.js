@@ -69,6 +69,7 @@ export default function spdCone(el) {
   sc.node(grad, 'stop', { offset: '0%',   'stop-color': '#D6E4F2' });
   sc.node(grad, 'stop', { offset: '100%', 'stop-color': '#A4C0DD' });
 
+  const RED = '#B2182B';
   const ext  = sc.node(gCone, 'path', { fill: 'none', stroke: '#5F86AC',
                                         'stroke-opacity': .4, 'stroke-width': 1.4,
                                         'stroke-dasharray': '7 6' });
@@ -84,18 +85,31 @@ export default function spdCone(el) {
   const meshFront = sc.node(gCone, 'path', { fill: 'none', stroke: '#4F7396',
                                              'stroke-width': 1.2, 'stroke-opacity': .75,
                                              'stroke-linecap': 'round' });
+  // the excluded set: the lateral surface (det S = 0) and the apex
+  const gEx = sc.g(gCone);
+  const exSurf = sc.node(gEx, 'path', { fill: 'none', stroke: 'none' });
+  const exEdge = sc.node(gEx, 'path', { fill: 'none', stroke: RED, 'stroke-width': 4, 'stroke-linecap': 'round' });
+  const exRing = sc.node(gEx, 'path', { fill: 'none', stroke: RED, 'stroke-width': 2.2, 'stroke-dasharray': '8 6' });
   const apex = sc.node(gCone, 'circle', { r: 4, fill: '#243B54' });
+  const apexEx = sc.node(gEx, 'circle', { r: 9, fill: '#fff', stroke: RED, 'stroke-width': 3 });
+  const apexX = sc.node(gEx, 'path', { d: '', stroke: RED, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
 
-  const dots = pts.map(() => sc.node(gPts, 'g', { class: 'fig-handle', opacity: 0 }));
-  dots.forEach((g) => {
+  // Sigma_1 and Sigma_2 can be dragged, the identity is fixed
+  const dots = pts.map((_, i) => sc.node(gPts, 'g', i ? { class: 'fig-handle', opacity: 0 } : { opacity: 0 }));
+  dots.forEach((g, i) => {
+    if (i === 0) {
+      sc.node(g, 'rect', { x: -6, y: -6, width: 12, height: 12, fill: '#243B54', transform: 'rotate(45)' });
+      return;
+    }
     sc.node(g, 'circle', { r: 18, fill: 'transparent' });
     sc.node(g, 'circle', { r: 7, fill: '#fff', stroke: 'rgba(36,59,84,.35)', 'stroke-width': 1.2 });
     sc.node(g, 'circle', { r: 4.6, fill: '#243B54' });
   });
 
   const labs    = pts.map((p) => sc.label(p.lab));
-  const labApex = sc.label('$0\\notin\\mathcal{S}^{++}_2$', 'muted');
-  const labDet  = sc.label('$\\det S=0$, excluded', 'muted');
+  const labApex = sc.label('$0\\notin\\mathcal{S}^{++}_2$', 'accent');
+  const labDet  = sc.label('boundary $\\det S=0$: excluded', 'accent');
+  [labApex, labDet].forEach((l) => { l.node.style.fontSize = '24px'; l.node.style.fontWeight = '650'; });
 
   const eucl = sc.node(gCurve, 'path', { fill: 'none', stroke: '#C77D24', 'stroke-width': 2.6,
                                          'stroke-dasharray': '9 6', 'stroke-linecap': 'round' });
@@ -167,7 +181,7 @@ export default function spdCone(el) {
     meshBack.setAttribute('d', dB);
 
     apex.setAttribute('cx', o.x); apex.setAttribute('cy', o.y);
-    labApex.moveTo(o, 0, 30); labApex.show(true);
+    labApex.moveTo(o, 0, 36); labApex.show(g2 > 0.5);
 
     // the two silhouette generatrices are the hull neighbours of the apex
     const k = H.findIndex((q) => q === o);
@@ -177,10 +191,28 @@ export default function spdCone(el) {
       for (const n of [H[(k + 1) % H.length], H[(k - 1 + H.length) % H.length]]) {
         edges += `M${o.x} ${o.y}L${(o.x + 1.18 * (n.x - o.x)).toFixed(1)} ` +
                  `${(o.y + 1.18 * (n.y - o.y)).toFixed(1)}`;
-        if (!touch || n.x < touch.x) touch = n;
+        if (!touch || n.x > touch.x) touch = n;
       }
     }
     ext.setAttribute('d', edges);
+
+    // excluded set, in red from step 2
+    let silh = '';
+    if (k >= 0) for (const n of [H[(k + 1) % H.length], H[(k - 1 + H.length) % H.length]])
+      silh += `M${o.x.toFixed(1)} ${o.y.toFixed(1)}L${n.x.toFixed(1)} ${n.y.toFixed(1)}`;
+    exSurf.setAttribute('d', polyline(H, true));
+    exEdge.setAttribute('d', silh);
+    let ring = '', prevF = null;
+    for (let i = 0; i <= 96; i++) {
+      const phi = 2 * Math.PI * i / 96, q = P(rim(0.62 * TRACE, phi)), side = front(phi);
+      if (side) ring += (prevF ? 'L' : 'M') + `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+      prevF = side;
+    }
+    exRing.setAttribute('d', ring);
+    apexEx.setAttribute('cx', o.x); apexEx.setAttribute('cy', o.y);
+    apexX.setAttribute('d', `M${o.x - 5} ${o.y - 5}L${o.x + 5} ${o.y + 5}M${o.x + 5} ${o.y - 5}L${o.x - 5} ${o.y + 5}`);
+    gEx.setAttribute('opacity', g2);
+    apex.setAttribute('opacity', 1 - g2);
 
     pts.forEach((p, i) => {
       const q = P(p.m);
@@ -206,7 +238,10 @@ export default function spdCone(el) {
     labSeg.show(g3 > 0.9);
     labGeo.show(g3 > 0.9);
 
-    if (g2 > 0.5 && touch) { labDet.moveTo(touch, -6, 36); labDet.show(true); }
+    if (g2 > 0.5 && touch) {
+      labDet.node.style.transform = 'translate(0, -50%)';
+      labDet.moveTo({ x: (o.x + touch.x) / 2, y: (o.y + touch.y) / 2 }, 26, 0); labDet.show(true);
+    }
     else labDet.show(false);
   }
 
@@ -215,7 +250,7 @@ export default function spdCone(el) {
   sc.svg.style.cursor = 'grab';
   sc.svg.addEventListener('pointerdown', (e) => {
     const idx = dots.findIndex((d) => d.contains(e.target));
-    if (idx >= 0) { dragging = idx; }
+    if (idx > 0) { dragging = idx; }
     else last = { x: e.clientX, y: e.clientY };
     sc.svg.setPointerCapture(e.pointerId);
   });

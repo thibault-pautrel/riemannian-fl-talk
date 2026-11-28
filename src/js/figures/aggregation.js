@@ -227,9 +227,9 @@ function build(el, mode) {
           back.setAttribute('opacity', 1);
           dotNew.setAttribute('cx', R.x); dotNew.setAttribute('cy', R.y);
           dotNew.setAttribute('opacity', gb > .9 ? 1 : 0);
-          labNew.moveTo(R, 26, 24); labNew.show(gb > .9);
+          labNew.moveTo(R, 34, -18); labNew.show(gb > .9);
           setTex(labPi, '$\\Pi$');
-          labPi.moveTo({ x: (A.x + R.x) / 2, y: (A.y + R.y) / 2 }, 24, 0);
+          labPi.moveTo({ x: (A.x + R.x) / 2, y: (A.y + R.y) / 2 }, -26, 4);
           labPi.show(gb > .35);
         }
       }

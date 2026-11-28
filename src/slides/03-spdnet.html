@@ -12,34 +12,9 @@
   <aside class="notes">Back to the problem, with the tools in hand.</aside>
 </section>
 
-<!-- ═══════════ Where we stand ═══════════ -->
-<section>
-  <h2>Where we stand</h2>
-  <div class="cols w64" style="gap:56px; align-items:center;">
-    <div>
-      <ol class="steps lg onlytt">
-        <li><span class="tt">The features are covariance matrices $\Sigma\in\mathcal{S}^{++}_C$.</span></li>
-        <li class="fragment"><span class="tt">Flattening them ignores the positive definite constraint.</span></li>
-        <li class="fragment"><span class="tt">We now have the tools: tangent spaces, metrics, retractions.</span></li>
-      </ol>
-      <div class="consequence lg fragment">
-        <div class="tag">Idea</div>
-        <div class="bd">
-          Build the classifier as a <strong>Riemannian architecture</strong>, acting on $\Sigma$ directly.
-        </div>
-      </div>
-    </div>
-    <div class="fig" data-figure="cov-matrix"></div>
-  </div>
-  <aside class="notes">
-    Short recall. One trial gives one SPD matrix. Flattening loses the constraint.
-    We can now build a network that respects it.
-  </aside>
-</section>
-
 <!-- ═══════════ SPDNet architecture ═══════════ -->
 <section>
-  <h2>SPDNet <span class="hint">Huang and Van Gool, 2017 &middot; batch norm: Brooks et al., 2019; Gallet et al.</span></h2>
+  <h2>SPDNet <span class="hint">Huang and Van Gool, 2017 &middot; batch norm: Brooks et al., 2019; Gallet et al., 2027</span></h2>
   <div class="fig fig-wide" data-figure="spdnet-arch"></div>
   <p class="fragment" data-fig-step="1" style="display:none"></p>
   <p class="fragment" data-fig-step="2" style="display:none"></p>
@@ -52,7 +27,7 @@
     shrinks the matrix, Vech turns it into a vector, the FC layer maps it to K
     scores. Then one click per layer.
     1 BiMap, the weight lives on Stiefel. 2 ReEig, a ReLU on the eigenvalues.
-    3 Riemannian batch norm, recentres each batch at the identity.
+    3 Riemannian batch norm, optional: recentres each batch with the GAH mean, in closed form.
     4 LogEig and Vech, back to a vector space. 5 The FC layer, Euclidean.
     6 Back to the overview. Learnable: W on Stiefel, the batch-norm bias, and the
     Euclidean head. Keep this in mind for the next section.

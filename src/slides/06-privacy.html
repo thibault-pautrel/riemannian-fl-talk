@@ -63,14 +63,14 @@
     <div>
       <div class="epsdelta fragment" data-fig-step="1">
         <div class="sym">$\varepsilon$</div>
-        <div><strong>How much one trial can change what the server sees.</strong>
-          The probabilities of any outcome differ by a factor $e^{\varepsilon}$ at most.
+        <div><strong>The privacy loss.</strong>
+          Changing one trial multiplies the probability of any output by $e^{\varepsilon}$ at most.
           Small $\varepsilon$: strong privacy.</div>
       </div>
       <div class="epsdelta fragment" data-fig-step="2">
         <div class="sym">$\delta$</div>
-        <div><strong>The probability that this bound fails.</strong>
-          Taken far below one over the number of trials, here $\delta=10^{-5}$.</div>
+        <div><strong>The failure probability.</strong>
+          The bound may fail with probability $\delta$. Here $\delta=10^{-5}$.</div>
       </div>
       <p class="fragment note" data-fig-step="3" style="margin-top:14px;">
         Output: the whole transcript of the server, every round.
