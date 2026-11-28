@@ -9,9 +9,9 @@ const SPD = '#6B3FA0', EEG = '#009E73';
 const STD = '#0072B2', PERS = '#D55E00', CENTRAL = '#243B54', LOCAL = '#8A9AA8';
 
 const DS = [
-  { key: 'BNCI2014-001', title: 'BNCI2014-001', sub: '9 subjects · 22 channels · 4 classes', chance: 25 },
-  { key: 'Weibo2014',    title: 'Weibo2014',    sub: '10 subjects · 60 channels · 7 classes', chance: 14.3 },
-  { key: 'Cho2017',      title: 'Cho2017',      sub: '52 subjects · 64 channels · 2 classes', chance: 50 }
+  { key: 'BNCI2014-001', title: 'BNCI2014-001', sub: '9 clients = 9 subjects · 22 ch. · 4 classes', n: 9, chance: 25 },
+  { key: 'Weibo2014',    title: 'Weibo2014',    sub: '10 clients = 10 subjects · 60 ch. · 7 classes', n: 10, chance: 14.3 },
+  { key: 'Cho2017',      title: 'Cho2017',      sub: '52 clients = 52 subjects · 64 ch. · 2 classes', n: 52, chance: 50 }
 ];
 
 // test accuracy, mean and std over 10 seeds (ICASSP submission, Table 3)
@@ -41,20 +41,24 @@ export function pflCurves(el) {
   ['spdnet', 'eegnet'].forEach((arch) => {
     DS.forEach((D, c) => {
       const P = PFL_CURVES[D.key][arch];
-      const band = (s) => ({ x: s.mean.map((p) => p[0]), lo: s.lo, hi: s.hi });
+      // the curves are flat after 1000 rounds (less than one point of change)
+      const XMAX = 1000;
+      const keep = (s) => s.mean.map((p, i) => i).filter((i) => s.mean[i][0] <= XMAX);
+      const band = (s) => { const k = keep(s);
+        return { pts: k.map((i) => s.mean[i]), x: k.map((i) => s.mean[i][0]), lo: k.map((i) => s.lo[i]), hi: k.map((i) => s.hi[i]) }; };
       panels.push({
-        title: arch === 'spdnet' ? D.title : null,
+        title: arch === 'spdnet' ? `${D.title} · ${D.n} clients` : null,
         rowLabel: c === 0 ? (arch === 'spdnet' ? 'SPDNet' : 'EEGNet') : null,
-        xmin: 1, xmax: 2500, ymin: P.ymin, ymax: P.ymax,
-        xticks: [[500, '500'], [1000, '1000'], [1500, '1500'], [2000, '2000']],
+        xmin: 1, xmax: 1000, ymin: P.ymin, ymax: P.ymax,
+        xticks: [[250, '250'], [500, '500'], [750, '750'], [1000, '1000']],
         yticks: ticks(P.ymin, P.ymax),
         hlines: [
           { y: P.central, color: CENTRAL, dash: '9 6', width: 2 },
           { y: P.chance, color: CHANCE, dash: '2 5', width: 1.6 }
         ],
         series: [
-          { key: 'std', color: STD, pts: P.standard.mean, ...band(P.standard) },
-          { key: 'pers', color: PERS, pts: P.personal.mean, ...band(P.personal) }
+          { key: 'std', color: STD, ...band(P.standard) },
+          { key: 'pers', color: PERS, ...band(P.personal) }
         ]
       });
     });
@@ -110,7 +114,7 @@ export function lowData(el) {
       key, color, pts: S[k].map((r) => [r[0], r[1]]), err: S[k].map((r) => r[2]), ...o
     });
     return {
-      title: D.title, xmin: 4, xmax: 100, xlog: true, ymin: 10, ymax: 80,
+      title: `${D.title} · ${D.n} clients`, xmin: 4, xmax: 100, xlog: true, ymin: 10, ymax: 80,
       xticks: X, yticks: [20, 40, 60, 80], allY: true,
       hlines: [{ y: D.chance, color: CHANCE, dash: '2 5', label: 'chance' }],
       series: [

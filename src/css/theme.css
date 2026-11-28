@@ -572,3 +572,6 @@
 .me-lines .group .line{ padding:12px 0; border-bottom:none; }
 .me-lines .group .eyebrow{ font-size:15px; margin-bottom:4px; }
 .me-lines .group.main .tt{ color:var(--c1); }
+.newtags{ display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; }
+.newtags > span{ padding:8px 16px; border-radius:20px; background:rgba(107,63,160,.10);
+  color:#4E2C78; font-size:21px; font-weight:600; }

@@ -12,7 +12,7 @@ const NAVY = '#243B54', SLATE = '#8A9AA8', RULE = '#DCE3E8', CHANCE = '#B2182B';
 
 const DATASETS = [
   {
-    name: 'BNCI2014_001', chance: 25.0, subj: 9, chan: 22, cls: 4,
+    name: 'BNCI2014_001', chance: 25.0, subj: 9, chan: 22, cls: 4, cl: 3, per: 3,
     central: { spd: [55.4, 3.0], eeg: [61.4, 1.5] },
     fed: {
       'SPDNet ProjAvg': [[55.1, 1.8], [43.3, 1.9], [39.0, 2.2], [35.7, 2.0]],
@@ -22,7 +22,7 @@ const DATASETS = [
     }
   },
   {
-    name: 'Weibo2014', chance: 14.3, subj: 10, chan: 60, cls: 7,
+    name: 'Weibo2014', chance: 14.3, subj: 10, chan: 60, cls: 7, cl: 5, per: 2,
     central: { spd: [48.3, 1.4], eeg: [50.2, 1.8] },
     fed: {
       'SPDNet ProjAvg': [[46.9, 1.9], [23.6, 2.0], [20.8, 1.7], [17.5, 2.0]],
@@ -32,7 +32,7 @@ const DATASETS = [
     }
   },
   {
-    name: 'Cho2017', chance: 50.0, subj: 52, chan: 64, cls: 2,
+    name: 'Cho2017', chance: 50.0, subj: 52, chan: 64, cls: 2, cl: 26, per: 2,
     central: { spd: [63.5, 1.3], eeg: [67.7, 1.4] },
     fed: {
       'SPDNet ProjAvg': [[62.9, 0.8], [55.6, 1.5], [53.9, 1.3], [52.0, 1.2]],
@@ -229,7 +229,7 @@ export function fedBars(el) {
     textNode(sc, g, PX + PW / 2, Y0 - 44, D.name,
              { size: 22, weight: 650, fill: NAVY });
     textNode(sc, g, PX + PW / 2, Y0 - 22,
-             `${D.subj} subjects · ${D.chan} channels · ${D.cls} classes`, { size: 15 });
+             `${D.cl} clients of ${D.per} subjects · ${D.chan} ch. · ${D.cls} classes`, { size: 15 });
 
     // chance level
     sc.node(g, 'line', { x1: PX, y1: yOf(D.chance), x2: PX + PW, y2: yOf(D.chance),
