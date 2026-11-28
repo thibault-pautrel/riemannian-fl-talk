@@ -41,7 +41,7 @@
     </div>
 
     <div>
-      <table class="tbl air" style="margin-bottom:58px;">
+      <table class="tbl air" style="margin-bottom:40px;">
         <caption>aggregation primitives</caption>
         <tr>
           <th>Scheme</th>
@@ -70,32 +70,15 @@
         </tr>
       </table>
 
-      <table class="tbl">
-        <caption>where it applies</caption>
-        <tr>
-          <th>Parameter space</th>
-          <th>Metric</th>
-          <th>Privacy</th>
-          <th>Conv. rate</th>
-        </tr>
-        <tr>
-          <td>sphere, Stiefel, Grassmann</td>
-          <td>induced</td>
-          <td class="yes">✓</td>
-          <td class="yes">✓</td>
-        </tr>
-        <tr>
-          <td>flat, including $\log\mathcal{S}_n^{++}$</td>
-          <td>Euclidean</td>
-          <td class="yes">✓</td>
-          <td class="no">✗</td>
-        </tr>
-        <tr>
-          <td>$\mathcal{S}_n^{++}$</td>
-          <td>affine-invariant</td>
-          <td colspan="2" class="no" style="text-align:center;">not runnable</td>
-        </tr>
-      </table>
+      <div class="block fragment" style="margin:0 0 18px;">
+        <div class="block-title">What is new</div>
+        Multiple local steps, partial participation and record-level privacy, analysed together.
+        Any local optimiser.
+      </div>
+      <div class="block fragment" style="margin:0; border-left-color:var(--accent); background:rgba(178,24,43,.05);">
+        <div class="block-title">What it costs</div>
+        Compactness: sphere, Stiefel, Grassmann. Not $\mathcal{S}^{++}$ with the affine-invariant metric.
+      </div>
 
     </div>
   </div>

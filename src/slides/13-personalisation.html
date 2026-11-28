@@ -1,0 +1,134 @@
+<!-- ═══════════ Section 5 · divider ═══════════ -->
+<section class="fullbleed on-navy" data-background-color="#243B54">
+  <div class="fig-bg ghost mid wide" data-figure="fl-scenarios"></div>
+  <div class="scrim"></div>
+  <div class="layer fullbleed">
+    <div class="kicker">Section 5</div>
+    <h1 style="margin-top:28px;">Personalised<br>federated learning</h1>
+    <div class="meta">
+      <div>One client is one subject, and subjects differ strongly</div>
+    </div>
+  </div>
+  <aside class="notes">
+    Inter-subject variability in EEG is large. A single shared model may fit no
+    subject well. Can we share part of the model only?
+  </aside>
+</section>
+
+<!-- ═══════════ Two scenarios ═══════════ -->
+<section>
+  <h2>What do the clients share? <span class="hint">FedPer, Arivazhagan et al., 2019</span></h2>
+  <div class="fig fig-wide" data-figure="fl-scenarios" style="margin-top:6px;"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <div class="consequence fragment" style="margin-top:20px;">
+    <div class="tag">Communication</div>
+    <div class="bd">Personalised FL sends 61%, 55% and 21% fewer parameters per round on our three datasets.</div>
+  </div>
+  <aside class="notes">
+    SPDNet without batch norm. Standard FL: the Stiefel weights and the head are
+    both aggregated, everyone ends with the same model. Personalised FL: the
+    trunk is shared, the head stays on the client, so each subject keeps its own
+    decision rule. Stiefel weights aggregated with ProjAvg.
+  </aside>
+</section>
+
+<!-- ═══════════ EEGNet ═══════════ -->
+<section>
+  <h2>A Euclidean baseline: EEGNet <span class="hint">Lawhern et al., 2018</span></h2>
+  <div class="fig fig-wide" data-figure="arch-pair" style="margin-top:4px;"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <aside class="notes">
+    A compact convolutional network on the raw trial, the usual baseline in BCI.
+    Then SPDNet below it, on the same columns. Same split: a trunk that builds
+    the representation, a linear head that classifies it. So the same two
+    federated scenarios apply. The trunks differ: Euclidean convolutions against
+    Stiefel weights. EEGNet is aggregated with FedAvg.
+  </aside>
+</section>
+
+<!-- ═══════════ Accuracy ═══════════ -->
+<section>
+  <h2>Accuracy <span class="hint">mean and std over 10 seeds &middot; submitted to ICASSP 2027</span></h2>
+  <div class="fig fig-wide" data-figure="pfl-bars"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <p class="fragment" data-fig-step="3" style="display:none"></p>
+  <div class="consequence fragment" style="margin-top:8px;">
+    <div class="tag">Reading</div>
+    <div class="bd">Personalised SPDNet beats standard FL and centralised training on all three datasets.</div>
+  </div>
+  <aside class="notes">
+    Centralised first: EEGNet ahead everywhere. Standard FL: both lose, EEGNet
+    much more. Personalised FL: SPDNet jumps, 68.3 on BNCI against 56.4
+    centralised. On Cho2017, 52 subjects and two classes, the gap is within one
+    standard deviation.
+  </aside>
+</section>
+
+<!-- ═══════════ Convergence ═══════════ -->
+<section>
+  <h2>Convergence <span class="hint">test accuracy, mean and one std band</span></h2>
+  <div class="fig fig-wide" data-figure="pfl-curves"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <div class="consequence fragment" style="margin-top:6px;">
+    <div class="tag">Conclusion</div>
+    <div class="bd">Personalisation yields better performance: personalised SPDNet converges in 150 to 270 rounds, against 600 to 810 for standard FL.</div>
+  </div>
+  <aside class="notes">
+    Dashed line: centralised. Standard FL first, then personalised. For SPDNet
+    the personalised curve rises faster and higher. For EEGNet, personalisation
+    helps on two datasets but brings no speed-up.
+  </aside>
+</section>
+
+<!-- ═══════════ Batch norm, the question ═══════════ -->
+<section>
+  <h2>Role of batch norm <span class="hint">personalised FL only &middot; SPDNet</span></h2>
+  <div class="fig fig-wide" data-figure="fl-scenarios-bn" style="margin-top:4px;"></div>
+  <div class="consequence fragment" style="margin-top:22px;">
+    <div class="tag">Question</div>
+    <div class="bd">The batch mean is a statistic of the subject. Should it be shared, or kept on each client?</div>
+  </div>
+  <aside class="notes">
+    We add the Riemannian batch norm of the architecture slide. Shared BN: one
+    batch mean for all subjects, aggregated like the trunk. Local BN, as in
+    FedBN: each subject keeps its own statistics and bias.
+  </aside>
+</section>
+
+<!-- ═══════════ Batch norm, the answer ═══════════ -->
+<section>
+  <h2>Batch norm must stay local <span class="hint">mean and std over 10 seeds</span></h2>
+  <div class="fig" data-figure="bn-bars" style="max-width:1260px; margin:0 auto;"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <p class="fragment" data-fig-step="3" style="display:none"></p>
+  <aside class="notes">
+    Shared BN collapses, 54.4 on BNCI and 32.1 on Weibo. Local BN: 72.3 and 59.9.
+    This study uses its own protocol (SGD, batch norm everywhere), so do not
+    compare these numbers with the previous slides. Then
+    the honest comparison: local training, each subject alone, does as well when
+    every trial is available. Next slide: when does federation pay?
+  </aside>
+</section>
+
+<!-- ═══════════ Low-data regimes ═══════════ -->
+<section>
+  <h2>Low-data regimes <span class="hint">every subject keeps N trials per class</span></h2>
+  <div class="fig fig-wide" data-figure="low-data" style="max-width:1440px; margin:0 auto;"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <p class="fragment" data-fig-step="3" style="display:none"></p>
+  <div class="consequence fragment" style="margin-top:6px;">
+    <div class="tag">Reading</div>
+    <div class="bd">With few trials per subject, personalised FL beats local training. With all trials, local training catches up.</div>
+  </div>
+  <aside class="notes">
+    Error bars are standard errors over the seeds. The curves cross between 10
+    and 20 trials per class on Weibo, between 20 and 40 on BNCI. Shared BN stays
+    far below. This is the regime where federation is useful: short calibration
+    sessions.
+  </aside>
+</section>

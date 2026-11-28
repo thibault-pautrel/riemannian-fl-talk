@@ -1,3 +1,71 @@
+<!-- ═══════════ Backup · divider ═══════════ -->
+<section class="fullbleed on-navy" data-background-color="#243B54">
+  <div class="layer fullbleed">
+    <div class="kicker">Backup</div>
+    <h1 style="margin-top:28px;">Backup slides</h1>
+    <div class="meta"><div>References, threat model, privacy accounting</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ References ═══════════ -->
+<section>
+  <h2>References</h2>
+  <div class="cols refs" style="gap:44px; align-items:start; font-size:19px;">
+    <div>
+      <p class="note">Federated learning, on manifolds or not</p>
+      <p>McMahan et al. Communication-efficient learning from decentralized data. 2017.</p>
+      <p>Arivazhagan et al. Federated learning with personalization layers (FedPer). 2019.</p>
+      <p>Li et al. FedBN: federated learning on non-IID features via local batch normalization. 2021.</p>
+      <p>Li and Ma. Federated learning on Riemannian manifolds. 2022.</p>
+      <p>Huang et al. Riemannian federated learning via averaging gradient streams. 2024.</p>
+      <p>Zhang et al. Nonconvex federated learning on compact smooth submanifolds. 2024.</p>
+      <p>Huang et al. PriRFed. 2026.</p>
+      <p class="note" style="margin-top:18px;">Privacy</p>
+      <p>Dwork et al. Calibrating noise to sensitivity in private data analysis. 2006.</p>
+      <p>Dong, Roth and Su. Gaussian differential privacy. 2022.</p>
+      <p>Zhu et al. Deep leakage from gradients. 2019.</p>
+    </div>
+    <div>
+      <p class="note">Geometry and EEG</p>
+      <p>Absil and Malick. Projection-like retractions on matrix manifolds. 2012.</p>
+      <p>Barachant et al. Multiclass brain-computer interface classification by Riemannian geometry. 2012.</p>
+      <p>Huang and Van Gool. A Riemannian network for SPD matrix learning. 2017.</p>
+      <p>Brooks et al. Riemannian batch normalization for SPD neural networks. 2019.</p>
+      <p>Lawhern et al. EEGNet. 2018.</p>
+      <p>Chevallier et al. The largest EEG-based BCI reproducibility study. 2024.</p>
+      <p class="note" style="margin-top:18px;">Ours</p>
+      <p>Pautrel et al. FedSPDnet. EUSIPCO 2026.</p>
+      <p>Pautrel et al. Personalised FL for Riemannian and Euclidean EEG decoding. Submitted to ICASSP 2027.</p>
+      <p>Pautrel et al. Projection-based FL on compact submanifolds with geometry-independent DP. Submitted to TMLR.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Threat model ═══════════ -->
+<section>
+  <h2>Threat model</h2>
+  <div class="cols w64" style="gap:36px; align-items:center;">
+    <div class="fig" data-figure="threat-model"></div>
+    <div>
+      <p>The server follows the protocol exactly. It simply keeps everything it sees.</p>
+      <p class="fragment" data-fig-step="1">Honest, and curious.</p>
+      <p class="fragment" data-fig-step="2">
+
+      </p>
+      <div class="block fragment" data-fig-step="3">
+        $\mathcal{V}_T=\bigl(\{(\theta_t,S_t,\{\Delta^{(i)}\}_{i\in S_t})\}_{t=0}^{T-1},\theta_T\bigr)$
+      </div>
+      <p class="note fragment">
+
+      </p>
+    </div>
+  </div>
+  <aside class="notes">
+    Insister: les données ne bougent jamais, et pourtant la pile de messages grandit.
+    C'est elle qu'il faut protéger.
+  </aside>
+</section>
+
 <!-- ═══════════ Calibrating sigma, then f-DP ═══════════ -->
 <section>
 <h2>How to calibrate the noise ?</h2>
@@ -79,41 +147,5 @@
        donc k n'apparait pas.
     6: la reduction sans geometrie, notre point.
     7: pire client, puis lecture en (epsilon, delta).
-  </aside>
-</section>
-<!-- ═══════════ The budget ═══════════ -->
-<section>
-  <h2>Reading the budget</h2>
-
-  <div class="rate" style="margin-top:10px;">
-    $\displaystyle \mu_{\mathrm{tot}}
-      =\frac{2C\sqrt{T\tau}}{m_\star\,\sigma}\bigl(1+O(\mu_0)\bigr)$
-  </div>
-
-  <div class="terms" style="margin-top:20px;">
-    <div class="term fragment">
-      <div class="nm">Grows as $\sqrt{T\tau}$</div>
-      <div class="ds">Every local step is a release. Rounds and local work cost the
-        same, at fixed $T\tau$.</div>
-    </div>
-    <div class="term fragment">
-      <div class="nm">Clip over noise</div>
-      <div class="ds">Only the ratio $C/\sigma$ matters, not either alone.</div>
-    </div>
-    <div class="term fragment">
-      <div class="nm">Damped by $m_\star$</div>
-      <div class="ds">The smallest client sets the budget, through its subsampling
-        rate.</div>
-    </div>
-    <div class="term fragment">
-      <div class="nm">The batch size cancels</div>
-      <div class="ds">At leading order, $B$ leaves the expression. It buys variance,
-        not privacy.</div>
-    </div>
-  </div>
-
-  <aside class="notes">
-    Dire que mu_tot vient du TCL f-DP et sert à interpréter. Les sigma des
-    expériences sont calibrés par l'accountant exact du théorème.
   </aside>
 </section>

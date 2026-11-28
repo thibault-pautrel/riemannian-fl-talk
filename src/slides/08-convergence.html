@@ -1,158 +1,70 @@
-<!-- ═══════════ Assumptions ═══════════ -->
+<!-- ═══════════ Privacy guarantee ═══════════ -->
 <section>
-  <h2>Convergence <span class="hint">assumptions</span></h2>
+  <h2>Privacy guarantee <span class="hint">record level, $\mu$-GDP, then $(\varepsilon,\delta)$</span></h2>
 
-  <div class="twoform" style="grid-template-columns:1fr 1fr 1fr; gap:22px; margin:-4px 0 14px;">
-    <div class="bx">
-      <div class="hd">Projection</div>
-      $\Pi(y)=\arg\min_{\theta\in\mathcal{M}}\lVert y-\theta\rVert$
-    </div>
-    <div class="bx">
-      <div class="hd">Local solver, RSGD</div>
-      $\theta_{j+1}=\Pi\bigl(\theta_j-\alpha\,\tilde{\operatorname{grad}}f(\theta_j,\mathcal{B}_j)\bigr)$
-    </div>
-    <div class="bx">
-      <div class="hd">Aggregation</div>
-      $\Pi\bigl(\Delta_t\bigr)$ or $\Pi\bigl(\theta_t+\Delta_t\bigr)$
-      <div class="note" style="margin-top:4px;">ProjAvg and RLAvg, same rate</div>
-    </div>
+  <div class="block lg" style="margin-top:0;">
+    <div class="block-title">Closed form, independent of the geometry</div>
+    The same guarantee holds for every compact submanifold, every aggregation rule and every local optimiser.
   </div>
 
-  <div class="cols w46" style="gap:34px; align-items:center;">
-    <div>
-      <div class="asum fragment" data-fig-step="1">
-        <div class="nm">Proximal smoothness</div>
-        <div class="ds">
-          Nearest point is unique.
-        </div>
-      </div>
-      <div class="asum fragment" data-fig-step="2">
-        <div class="nm">Smoothness, per sample</div>
-        <div class="ds">
-          Every individual loss has Lipschitz ambient gradient. 
-        </div>
-      </div>
-      <div class="asum fragment" data-fig-step="3">
-        <div class="nm">Bounded minibatch dispersion</div>
-        <div class="ds">
-          Within a client, the per-sample gradients do not spread arbitrarily far
-          from the client's own gradient.
-        </div>
-      </div>
-      <div class="asum fragment">
-        <div class="nm">Bounded heterogeneity</div>
-        <div class="ds">
-          Across clients, the local gradients do not spread arbitrarily far from the
-          global one.
-        </div>
-      </div>
-    </div>
+  <div class="rate" style="margin-top:22px; font-size:30px; text-align:center;">
+    $\displaystyle \mu_{\mathrm{tot}}=\frac{2C\sqrt{T\tau}}{m_\star\,\sigma}\bigl(1+O(\mu_0)\bigr)$
+  </div>
 
-    <div class="fig" data-figure="proximal"></div>
+  <div class="terms lg" style="margin-top:22px;">
+    <div class="term fragment">
+      <div class="nm">Grows as $\sqrt{T\tau}$</div>
+      <div class="ds">Every local step is a release.</div>
+    </div>
+    <div class="term fragment">
+      <div class="nm">Only $C/\sigma$ matters</div>
+      <div class="ds">Clipping threshold over noise level.</div>
+    </div>
+    <div class="term fragment">
+      <div class="nm">Set by the smallest client</div>
+      <div class="ds">$m_\star$: its number of records, through its subsampling rate.</div>
+    </div>
+    <div class="term fragment">
+      <div class="nm">Less noise than PriRFed</div>
+      <div class="ds">PriRFed needs 5 to 6 times more noise for the same $\varepsilon=20$.</div>
+    </div>
   </div>
 
   <aside class="notes">
-    Faire glisser y. Dans le tube, une seule projection. Au centre, deux, et Pi cesse
-    d'être une application. C'est tout ce que la régularité proximale demande.
+    The proof clips per record, adds Gaussian noise in the ambient space, and the
+    projection is post-processing: so the analysis never sees the manifold. The
+    number of clients k does not appear. The noise PriRFed adds to claim epsilon
+    20 suffices for epsilon 2.2 under our accounting. Details in the backup slides.
   </aside>
 </section>
 
-<!-- ═══════════ The rate ═══════════ -->
+<!-- ═══════════ Convergence ═══════════ -->
 <section>
-  <h2>Convergence <span class="hint">the rate</span></h2>
+  <h2>Convergence <span class="hint">ProjAvg and RLAvg, RSGD on the clients</span></h2>
+
+  <div class="twoform" style="margin:-4px 0 18px;">
+    <div class="bx"><div class="hd">Compactness</div>$\mathcal{M}$ is a compact submanifold of $\mathbb{R}^{d\times p}$.</div>
+    <div class="bx"><div class="hd">Smoothness</div>Every per-record loss has a Lipschitz ambient gradient.</div>
+  </div>
 
   <div class="rate" style="font-size:27px; padding:20px 26px;">
     $\displaystyle \frac1T\sum_{t=0}^{T-1}\mathbb{E}\bigl\lVert\operatorname{grad}F(\theta_t)\bigr\rVert^2
       = O\!\left(\frac{1}{\sqrt{T}}\Bigl[\,1
       + \tfrac1k\tfrac{n-k}{n-1}\,\bigl(\text{heterogeneity}+\text{clipping spread}\bigr)^2
-      + \tfrac{1}{k\tau}\bigl(\text{minibatch noise}+d_{\mathcal{M}}\cdot\sigma^2\bigr)\Bigr]
+      + \tfrac{1}{k\tau}\bigl(\text{minibatch noise}+d_{\mathcal{M}}\,\sigma^2\bigr)\Bigr]
       + \ \text{clipping bias}^2\right)$
   </div>
 
-  <ul style="margin-top:20px; font-size:27px; line-height:1.45;">
-    <li class="fragment">
-      <strong>Optimisation,</strong> $O(1/\sqrt{T})$, free of $k$, $\tau$ and of
-      the privacy parameters.
-    </li>
-    <li class="fragment">
-      <strong>Heterogeneity.</strong> The price of partial participation.
-    </li>
-    <li class="fragment">
-      <strong>Minibatch noise.</strong> Damped by the cohort and the local trajectory.
-    </li>
-    <li class="fragment">
-      <strong>DP noise.</strong> Scales with the <strong>intrinsic</strong>
-      dimension $d_{\mathcal{M}}$.
-    </li>
-    <li class="fragment">
-      <strong style="color:var(--accent);">Clipping bias, a floor.</strong>
-      It does not vanish with $T$ unless clipping is inactive.
-    </li>
+  <ul style="margin-top:18px; font-size:27px; line-height:1.45;">
+    <li class="fragment"><strong>Optimisation</strong> in $O(1/\sqrt{T})$.</li>
+    <li class="fragment"><strong>Partial participation</strong> pays through client heterogeneity.</li>
+    <li class="fragment"><strong>Privacy noise</strong> scales with the <strong>intrinsic</strong> dimension $d_{\mathcal{M}}$, not the ambient one.</li>
+    <li class="fragment"><strong style="color:var(--accent);">Clipping bias</strong> is a floor that does not vanish with $T$.</li>
   </ul>
 
   <aside class="notes">
-    Ne pas lire la formule. Dire d'abord qu'elle se coupe en deux: une partie qui
-    s'evanouit et un plancher. Puis les cinq termes. Insister sur d_M contre la
-    dimension ambiante. Enfin le compromis: a budget fixe, le bruit grandit avec
-    T tau, donc le terme DP croit en racine de T. Il existe un horizon optimal.
-  </aside>
-</section>
-
-<!-- ═══════════ What is new ═══════════ -->
-<section>
-  <h2>What this buys</h2>
-
-  <table class="tbl" style="margin-top:6px;">
-    <tr>
-      <th>Method</th><th>Manifold</th><th>Privacy</th>
-      <th>Convergence regime</th><th>Geometric ops</th>
-    </tr>
-    <tr>
-      <td class="nm">RFedSVRG<span class="ref">Li and Ma, 2022</span></td>
-      <td>general</td><td class="no">✗</td>
-      <td>multi-step with one client, or one step with all</td>
-      <td>$\mathrm{Exp},\mathrm{Log}$, transport</td>
-    </tr>
-    <tr>
-      <td class="nm">AGS<span class="ref">Huang et al., 2024</span></td>
-      <td>general</td><td class="no">✗</td>
-      <td>multi-step, partial</td>
-      <td>$\mathrm{R}$, transport</td>
-    </tr>
-    <tr>
-      <td class="nm">PriRFed<span class="ref">Huang et al., 2026</span></td>
-      <td>general</td><td class="yes">✓</td>
-      <td>multi-step with one client, or one step with all</td>
-      <td>$\mathrm{R}$, $\mathrm{R}^{-1}$</td>
-    </tr>
-    <tr>
-      <td class="nm">projection-based<span class="ref">Zhang et al., 2024 · Wang et al., 2025</span></td>
-      <td>compact</td><td class="no">✗</td>
-      <td>multi-step, full</td>
-      <td>$\Pi$ only</td>
-    </tr>
-    <tr class="own">
-      <td class="nm">ours<span class="ourtag">DP-RFedProj</span></td>
-      <td>compact</td><td class="yes">✓</td>
-      <td>multi-step <strong>and</strong> partial</td>
-      <td>$\Pi$ only</td>
-    </tr>
-  </table>
-
-  <div class="cols" style="gap:44px; margin-top:24px;">
-    <div class="block fragment" style="margin:0;">
-      <div class="block-title">What is new</div>
-Multiple local step+ partial participation + privacy 
-    </div>
-    <div class="block fragment" style="margin:0; border-left-color:var(--accent);">
-      <div class="block-title">What it costs</div>
-      Compactness
-    </div>
-  </div>
-
-  <aside class="notes">
-    Dire clairement le compromis: on perd la généralité de la variété, on gagne le
-    régime réaliste et une seule opération géométrique. Sur Stiefel, R et son inverse
-    ne sont pas disponibles ensemble en forme close, ce qui rend le point concret.
+    Do not read the formula. A vanishing part and a floor. The DP term scales with
+    d_M, the dimension of the manifold, which is smaller than the ambient one.
+    At fixed budget the noise grows with T tau, so there is an optimal horizon.
   </aside>
 </section>

@@ -44,7 +44,7 @@
 }
 
 .reveal .slides{ text-align:left; }
-.reveal .slides section{ padding:44px 76px 56px; }
+.reveal .slides section{ padding:44px 76px 56px; box-sizing:border-box; }
 
 /* ---- frame title ---- */
 .reveal h2{
@@ -499,3 +499,67 @@
   pointer-events:none; transition:opacity .2s ease;
 }
 .deck-footer.hidden{ opacity:0; }
+/* ==== Brest version additions ==== */
+
+/* detail card on the left, for layers drawn on the right of a zoom */
+.arch-card.left{ right:auto; left:3%; }
+.arch-card h4 sub{ font-size:.65em; }
+
+/* contents with seven entries, four rows */
+.toc.toc4{ grid-template-rows:repeat(4,auto); }
+.toc.toc4 li{ padding:18px 0; }
+
+/* steps with a single sentence each */
+.steps.onlytt li{ padding:20px 0 20px 60px; }
+.steps.onlytt li::before{ top:20px; }
+
+/* about me */
+.me{ display:grid; grid-template-columns:4fr 6fr; gap:64px; align-items:start; margin-top:10px; }
+.me-id .who{ font-size:44px; font-weight:700; letter-spacing:-.025em; }
+.me-id .role{ margin-top:10px; font-size:29px; font-weight:600; }
+.me-id .where{ margin-top:4px; font-size:22px; color:var(--slate); }
+.me-id .theme{ margin-top:34px; padding:20px 24px; font-size:25px; line-height:1.45;
+  background:var(--sky-tint); border-left:4px solid var(--sky); border-radius:0 6px 6px 0; }
+.me-lines .line{ display:grid; grid-template-columns:150px 1fr; gap:28px; align-items:center;
+  padding:22px 0; border-bottom:1px solid var(--rule); }
+.me-lines .line:last-child{ border-bottom:none; }
+.me-lines .ico{ width:150px; height:auto; }
+.me-lines .eyebrow{ margin-bottom:6px; font-size:14px; }
+.me-lines .tt{ font-size:28px; font-weight:650; letter-spacing:-.015em; }
+.me-lines .dd{ margin-top:4px; font-size:21px; color:var(--slate); }
+.me-lines .line.main{ padding:28px 22px; background:#F4F7F9; border-left:4px solid var(--c1); }
+.me-lines .line.main .tt{ font-size:33px; color:var(--c1); }
+
+/* epsilon and delta, one line each */
+.epsdelta{ display:grid; grid-template-columns:64px 1fr; gap:16px; align-items:start;
+  padding:14px 0; border-bottom:1px solid var(--rule); font-size:22px; line-height:1.45; }
+.epsdelta .sym{ font-size:40px; color:var(--c1); line-height:1; padding-top:2px; }
+.epsdelta strong{ display:block; font-size:24px; margin-bottom:2px; }
+
+/* perspective cards, illustration first */
+.pcards{ display:grid; gap:34px; margin-top:6px; }
+.pcards.two{ grid-template-columns:1fr 1fr; }
+.pcards.four{ grid-template-columns:repeat(4,1fr); gap:26px; }
+.pcard{ border:1px solid var(--rule); border-top:4px solid var(--sky); border-radius:0 0 8px 8px;
+  padding:22px 26px 24px; background:#fff; }
+.pcard svg{ display:block; width:100%; height:auto; margin-bottom:16px; }
+.pcards.two .pcard svg{ max-height:260px; }
+.pcard .tt{ font-size:27px; font-weight:650; letter-spacing:-.015em; }
+.pcard .dd{ margin-top:8px; font-size:21px; line-height:1.45; color:var(--slate); }
+.pcard .with{ margin-top:12px; font-size:18px; color:var(--c1); font-weight:600; }
+.pcards.four .pcard .tt{ font-size:24px; }
+.pcards.four .pcard .dd{ font-size:19px; }
+
+/* papers with QR codes */
+.papers{ display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:16px; }
+.paper{ text-align:center; padding:26px 26px 22px; border:1px solid var(--rule); border-radius:8px; background:#fff; }
+.paper img{ width:240px; height:240px; display:block; margin:0 auto 18px; }
+.paper .venue{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; text-transform:uppercase; color:var(--slate); }
+.paper .venue.acc{ color:var(--c3); font-weight:700; }
+.paper .ti{ margin-top:10px; font-size:22px; font-weight:650; line-height:1.3; min-height:86px; }
+.paper .ab{ margin-top:8px; font-size:18px; color:var(--slate); }
+.paper .ax{ margin-top:10px; font-family:var(--mono); font-size:16px; color:var(--c1); }
+.terms.lg{ gap:10px 48px; }
+.terms.lg .term{ padding:14px 0; }
+.terms.lg .term .nm{ font-size:26px; }
+.terms.lg .term .ds{ font-size:22px; margin-top:4px; }

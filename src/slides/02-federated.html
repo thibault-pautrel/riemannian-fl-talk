@@ -4,89 +4,57 @@
   <div class="scrim"></div>
   <div class="layer fullbleed">
     <div class="kicker">Section 4</div>
-    <h1 style="margin-top:28px;">Private Riemannian<br>federated learning</h1>
+    <h1 style="margin-top:28px;">Riemannian<br>federated learning</h1>
     <div class="meta">
-      <div>Federated learning, privacy, and the proposed algorithm</div>
+      <div>Local optimisation and aggregation on a manifold</div>
     </div>
   </div>
   <aside class="notes">
-    Retour au problème. On a les outils, on peut maintenant dire ce qui change
-    quand theta vit sur une variété.
+    We have a model. Now the data cannot be pooled.
   </aside>
 </section>
-<!-- ═══════════ S08 · Data is scattered ═══════════ -->
-<section>
-  <h2>The data is scattered</h2>
-  <p>EEG encodes mental state. It is personal data, so raw trials never leave
-     the site that recorded them.</p>
-  <div class="fig fig-wide" data-figure="sites" style="margin-top:10px;"></div>
-  <p class="fragment" data-fig-step="1" style="display:none"></p>
-  <p class="fragment" data-fig-step="2" style="display:none"></p>
-  <div class="consequence lg fragment" data-fig-step="2">
-    <div class="tag">Question</div>
-    <div class="bd">Can we train one model on all data without moving any of it?</div>
-  </div>
-  <aside class="notes">
-    Premier clic: les trois sites. Deuxieme: les croix rouges entre eux.
-    Troisieme: la question, et marquer une pause.
-  </aside>
-</section>
-<!-- ═══════════ S09 · Federated learning, one round ═══════════ -->
-<section>
-  <h2>Federated learning</h2>
 
-  <div class="block objective lg" style="margin:0 0 18px;">
+<!-- ═══════════ Federated learning ═══════════ -->
+<section>
+  <h2>Federated learning <span class="hint">McMahan et al., 2017</span></h2>
+
+  <div class="block objective lg" style="margin:0 0 16px;">
     <div class="objline lg">
-      <div class="ttl">One shared objective,<br>no shared data</div>
+      <div class="ttl">One shared objective, no shared data</div>
       <div class="gl">
-        $\displaystyle\arg\min_{\theta}\Bigl\{F(\theta):=\tfrac{1}{N}\sum_{i=1}^{N}
-          F_i(\theta,\mathcal{D}^{(i)})\Bigr\}$
-      </div>
-      <div class="fi">
-        $F_i(\theta,\mathcal{D}^{(i)})=-\dfrac{1}{|\mathcal{D}^{(i)}|}
-        \sum_{\ell=1}^{|\mathcal{D}^{(i)}|}\log\bigl[h_{\theta}(z_{i,\ell})\bigr]_{y_{i,\ell}}$
+        $\displaystyle\arg\min_{\theta}\Bigl\{F(\theta):=\tfrac{1}{N}\sum_{i=1}^{N}F_i(\theta)\Bigr\}$
       </div>
     </div>
   </div>
 
-  <div class="cols" style="gap:44px; align-items:center;">
-    <div class="fig" data-figure="fed-round"></div>
+  <div class="cols" style="grid-template-columns:5.4fr 4.6fr; gap:40px; align-items:center;">
+    <div class="fig" data-figure="fed-round-cov"></div>
 
     <div>
-      <p class="note" style="margin-bottom:10px;">
-        Initialise $\theta_0$. Then repeat for $T$ communication rounds.
+      <p style="font-size:25px; margin-bottom:22px;">
+        EEG is personal data: it reveals health and mental states.
+        Raw trials never leave the site that recorded them.
       </p>
-      <ol class="steps lg">
-        <li class="fragment" data-fig-step="1">
-          <span class="tt">Broadcast</span>
-          <div class="dd">The server sends $\theta_t$ to a subset $S_t$ of clients.</div>
-        </li>
-        <li class="fragment key" data-fig-step="2">
-          <span class="tt">Local optimisation</span>
-          <div class="dd">
-            Each selected client runs $E$ epochs on its own data from $\theta_t$.
-            <div class="eqline">
-              $\displaystyle\theta_t^{(i)}\approx\arg\min_{\theta}
-                F_i\bigl(\theta,\mathcal{D}^{(i)}\bigr)$
-            </div>
-          </div>
-        </li>
-        <li class="fragment" data-fig-step="3">
-          <span class="tt">Upload</span>
-          <div class="dd">Each client returns $\theta_t^{(i)}$. The data never moves.</div>
-        </li>
-        <li class="fragment key srv" data-fig-step="4">
-          <span class="tt">Aggregation</span>
-          <div class="dd">
-            The server forms the next model.
-            <div class="eqline">
-              $\displaystyle\theta_{t+1}\leftarrow\operatorname{Agg}
-                \bigl(\theta_t,\theta_t^{(i)}\bigr)$
-            </div>
-          </div>
-        </li>
-      </ol>
-
+      <span class="fragment" data-fig-step="1"></span>
+      <div class="block fragment" data-fig-step="2" style="border-left-color:#E69F00; background:rgba(230,159,0,.08);">
+        <div class="block-title">Local optimisation, on each client</div>
+        $\displaystyle\theta_t^{(i)}\approx\arg\min_{\theta}F_i(\theta)$, starting from $\theta_t$
+      </div>
+      <span class="fragment" data-fig-step="3"></span>
+      <div class="block fragment" data-fig-step="4" style="border-left-color:var(--c1); background:rgba(0,114,178,.07);">
+        <div class="block-title">Aggregation, on the server</div>
+        $\displaystyle\theta_{t+1}\leftarrow\operatorname{Agg}\bigl(\theta_t,\theta_t^{(i)}\bigr)$
+      </div>
+      <div class="consequence fragment" data-fig-step="5" style="margin-top:22px;">
+        <div class="tag">Riemannian FL</div>
+        <div class="bd">$\theta\in\mathcal{M}$: both steps must return points of $\mathcal{M}$.</div>
+      </div>
     </div>
   </div>
+  <aside class="notes">
+    One round: broadcast, local optimisation, upload, aggregation. The two steps
+    that matter are in colour. Each client holds covariance matrices of its own
+    trials. Last click: when theta lives on a manifold, these two steps are the
+    only ones that change.
+  </aside>
 </section>

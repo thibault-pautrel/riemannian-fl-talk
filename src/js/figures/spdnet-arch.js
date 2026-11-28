@@ -1,299 +1,229 @@
 import { makeScene } from './scene.js';
 import { makeTicker } from '../anim.js';
+import { symMatrix, red } from '../data/matrices.js';
+import { COL, rich, arrow, layerBox, covGlyph } from './blocks.js';
 
-/* Wide diagram of the architecture. Each step animates the viewBox onto
-   one layer and fades in a detail card. Step 4 returns to the overview
-   with only the parametrised layer still highlighted. */
+/* SPDNet, wide diagram. Under the layers, a track shows the size of the
+   representation after each layer, with the BNCI2014-001 values.
+   Steps 1 to 5 zoom on BiMap, ReEig, BatchNorm, LogEig and the FC layer, each
+   with a detail card. Step 6 returns to the overview. */
 
-const CW = 1760, CH = 640;
-const BW = 250, BH = 300, BY = 110, MID = BY + BH / 2;
+const CW = 1760, CH = 660;
+const BY = 150, BH = 220, MID = BY + BH / 2;
 const ZW = 980, ZH = ZW * CH / CW;
 
-const LAYERS = [
-  { x: 250, label: 'BiMap',  eq: 'Xₖ = Wₖ Xₖ₋₁ Wₖᵀ',      color: '#0072B2', tint: '#E7F1F9' },
-  { x: 580, label: 'ReEig',  eq: 'Xₖ = U max(εI, Σ) Uᵀ',  color: '#009E73', tint: '#E4F5EE' },
-  { x: 910, label: 'LogEig', eq: 'Xₖ = U log(Σ) Uᵀ',      color: '#E69F00', tint: '#FCF2DF' }
-];
-/* ---- covariance matrices, symmetric by construction ---------------- */
+const L = {
+  bimap: { x: 224,  w: 214, label: 'BiMap(W_ℓ)', sub: 'W_ℓ ∈ St(d_{ℓ−1}, d_ℓ)', color: COL.bimap, tint: COL.bimapT },
+  reeig: { x: 476,  w: 214, label: 'ReEig(ε_ℓ)', sub: 'λ ↦ max(ε_ℓ, λ)',         color: COL.reeig, tint: COL.reeigT },
+  bn:    { x: 728,  w: 200, label: 'BatchNorm',  sub: 'recentre at I',          color: COL.bn,    tint: COL.bnT },
+  log:   { x: 1000, w: 170, label: 'LogEig',     sub: 'λ ↦ log λ',              color: COL.log,   tint: COL.logT },
+  fc:    { x: 1350, w: 210, label: 'FC',         sub: 'ξ, β',                   color: COL.fc,    tint: COL.fcT }
+};
+const ORDER = ['bimap', 'reeig', 'bn', 'log', 'fc'];
+const SIDE = { bimap: 'right', reeig: 'right', bn: 'right', log: 'left', fc: 'left' };
+const VECH = { cx: 1262, r: 34 };
 
-function rng(seed) {
-  let s = seed | 0;
-  return () => {
-    s = (s + 0x6D2B79F5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// A A^T normalised into a correlation matrix
-function symMatrix(n, seed) {
-  const r = rng(seed);
-  const A = Array.from({ length: n }, () => Array.from({ length: n }, () => r() * 2 - 1));
-  const M = Array.from({ length: n }, () => new Array(n).fill(0));
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < n; j++) {
-      let s = 0;
-      for (let k = 0; k < n; k++) s += A[i][k] * A[j][k];
-      M[i][j] = s + (i === j ? 0.30 : 0);
-    }
-  return M.map((row, i) => row.map((x, j) => x / Math.sqrt(M[i][i] * M[j][j])));
-}
-
-// light to deep red, for a correlation in [-1, 1]
-function red(v) {
-  const t = Math.max(0, Math.min(1, (v + 1) / 2));
-  const c = [253, 236, 232].map((a, k) => Math.round(a + t * ([178, 24, 43][k] - a)));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
-}
-
-// the same matrix as a block of <rect>, for the card illustrations
-function matArt(M, x, y, size) {
+const mat = (M, x, y, size) => {
   const n = M.length, c = size / n;
   let s = '';
   for (let a = 0; a < n; a++)
     for (let b = 0; b < n; b++)
-      s += `<rect x="${(x + b * c).toFixed(1)}" y="${(y + a * c).toFixed(1)}" ` +
-           `width="${(c + 0.4).toFixed(1)}" height="${(c + 0.4).toFixed(1)}" fill="${red(M[a][b])}"/>`;
-  return s + `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="none" ` +
-             `stroke="#9A3D42" stroke-width="1.2"/>`;
-}
-const CARDS = [
-  {
-    tag: 'parametrised layer',
-    title: 'BiMap',
-    eq: '$X_k = W_k\\,X_{k-1}\\,W_k^{\\top}$',
-    body: 'Reduces the dimension from $d_{k-1}$ to $d_k$ and keep output SPD',
-    art: `<svg viewBox="0 0 320 124">
-      <rect x="22" y="30" width="72" height="72" fill="none" stroke="#C88C8C" stroke-width="1"/>
-      <rect x="16" y="24" width="72" height="72" fill="none" stroke="#C88C8C" stroke-width="1"/>
-      ${matArt(symMatrix(5, 3), 10, 18, 72)}
-      <path d="M96 56H124" stroke="#243B54" stroke-width="1.4" marker-end="url(#bm-a)"/>
-      <defs><marker id="bm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5"
-        markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#243B54"/></marker></defs>
-      <rect x="130" y="38" width="54" height="36" rx="3" fill="#fff" stroke="#0072B2" stroke-width="1.7"/>
-      <text x="157" y="62" text-anchor="middle" font-size="18" font-weight="600" fill="#0072B2">Wₖ</text>
-      <path d="M190 56H218" stroke="#243B54" stroke-width="1.4" marker-end="url(#bm-a)"/>
-      <rect x="230" y="36" width="50" height="50" fill="none" stroke="#C88C8C" stroke-width="1"/>
-      ${matArt(symMatrix(3, 9), 224, 30, 50)}
-      <text x="46" y="116" text-anchor="middle" font-size="13" fill="#707F8F">dₖ₋₁ × dₖ₋₁</text>
-      <text x="249" y="116" text-anchor="middle" font-size="13" fill="#707F8F">dₖ × dₖ</text>
+      s += `<rect x="${(x + b * c).toFixed(1)}" y="${(y + a * c).toFixed(1)}" width="${(c + .4).toFixed(1)}" ` +
+           `height="${(c + .4).toFixed(1)}" fill="${red(M[a][b])}"/>`;
+  return s + `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="none" stroke="#9A3D42" stroke-width="1.2"/>`;
+};
+const ARROW = (id) => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5"
+  markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#243B54"/></marker></defs>`;
+
+const CARDS = {
+  bimap: {
+    tag: 'Stiefel weight',
+    eq: '$X_\\ell = W_\\ell^{\\top} X_{\\ell-1} W_\\ell,\\quad W_\\ell\\in\\mathrm{St}(d_{\\ell-1},d_\\ell)$',
+    body: '$W_\\ell^{\\top}W_\\ell=I$: the output stays SPD, and the size drops from $d_{\\ell-1}$ to $d_\\ell$.',
+    art: `<svg viewBox="0 0 320 124">${ARROW('bm-a')}
+      ${mat(symMatrix(6, 3), 10, 18, 80)}
+      <path d="M98 58H124" stroke="#243B54" stroke-width="1.4" marker-end="url(#bm-a)"/>
+      <rect x="130" y="40" width="54" height="36" rx="3" fill="#fff" stroke="#0072B2" stroke-width="1.7"/>
+      <text x="157" y="64" text-anchor="middle" font-size="18" font-weight="600" fill="#0072B2">W</text>
+      <path d="M190 58H216" stroke="#243B54" stroke-width="1.4" marker-end="url(#bm-a)"/>
+      ${mat(symMatrix(4, 9), 230, 34, 52)}
+      <text x="50" y="116" text-anchor="middle" font-size="13" fill="#707F8F">dₗ₋₁ × dₗ₋₁</text>
+      <text x="256" y="116" text-anchor="middle" font-size="13" fill="#707F8F">dₗ × dₗ</text>
     </svg>`
   },
-  {
-    tag: 'no parameters',
-    title: 'ReEig',
-    eq: '$X_k = U\\max(\\varepsilon I,\\Sigma)\\,U^{\\top}$',
-    body: 'The analogue of a ReLU, acting on the spectrum of $X_{k-1}=U\\Sigma U^{\\top}$. ',
-    art: `<svg viewBox="0 0 320 124">
+  reeig: {
+    tag: 'no learnable parameter',
+    eq: '$X_\\ell = U\\max(\\varepsilon_\\ell I,\\Lambda)\\,U^{\\top}$',
+    body: 'The analogue of a ReLU, on the spectrum of $U\\Lambda U^{\\top}$. Size unchanged.',
+    art: `<svg viewBox="0 0 320 112">
       <line x1="16" y1="84" x2="300" y2="84" stroke="#C8D2DA" stroke-width="1"/>
       <line x1="16" y1="62" x2="300" y2="62" stroke="#009E73" stroke-width="1.2" stroke-dasharray="5 4"/>
-      <text x="306" y="66" font-size="13" fill="#009E73">ε</text>
+      <text x="306" y="66" font-size="14" fill="#009E73">ε</text>
       ${[56, 43, 29, 14, 8, 4].map((h, i) => {
         const x = 28 + i * 44, hi = Math.max(h, 22);
         return `<rect x="${x}" y="${84 - h}" width="24" height="${h}" fill="#CFE0DA"/>` +
-               (hi > h ? `<rect x="${x}" y="${84 - hi}" width="24" height="${hi - h}"
-                  fill="#009E73" fill-opacity=".55"/>` : '') +
-               `<text x="${x + 12}" y="102" text-anchor="middle" font-size="13"
-                  fill="#707F8F">λ${'₁₂₃₄₅₆'[i]}</text>`;
+               (hi > h ? `<rect x="${x}" y="${84 - hi}" width="24" height="${hi - h}" fill="#009E73" fill-opacity=".55"/>` : '') +
+               `<text x="${x + 12}" y="102" text-anchor="middle" font-size="13" fill="#707F8F">λ${'₁₂₃₄₅₆'[i]}</text>`;
       }).join('')}
     </svg>`
   },
-  {
-    tag: 'no parameters',
-    title: 'LogEig',
-    eq: '$X_k = U\\log(\\Sigma)\\,U^{\\top}$',
-    body: 'The matrix logarithm sends the cone onto a vector space for classification',
-    art: `<svg viewBox="0 0 320 186">
-      <defs><marker id="le-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5"
-        markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#243B54"/></marker></defs>
-
-      <!-- tangent space at the identity -->
-      <path d="M30 14L302 4L288 64L16 76Z" fill="#FEF8EC" stroke="#E69F00" stroke-width="1.6"/>
-      ${[1, 2, 3, 4].map((i) => {
-        const t = i / 5;
-        const x1 = 30 + t * 272, y1 = 14 - t * 10;
-        const x2 = 16 + t * 272, y2 = 76 - t * 12;
-        return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}"
-                  y2="${y2.toFixed(1)}" stroke="#E6B85E" stroke-width=".8"/>`;
-      }).join('')}
-      ${[1, 2].map((j) => {
-        const t = j / 3;
-        const x1 = 30 - t * 14, y1 = 14 + t * 62;
-        const x2 = 302 - t * 14, y2 = 4 + t * 60;
-        return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}"
-                  y2="${y2.toFixed(1)}" stroke="#E6B85E" stroke-width=".8"/>`;
-      }).join('')}
-
-      <!-- the cone -->
-      <path d="M74 118Q160 78 246 118L160 182Z" fill="#FCF2DF" stroke="none"/>
-      ${[0.42, 0.70].map((s) => {
-        const cy = 182 - 64 * s, rx = 86 * s, ry = 20 * s;
-        return `<path d="M${(160 - rx).toFixed(1)} ${cy.toFixed(1)}Q160 ${(cy + 2 * ry).toFixed(1)}
-                  ${(160 + rx).toFixed(1)} ${cy.toFixed(1)}" fill="none"
-                  stroke="#E6B85E" stroke-width=".9"/>`;
-      }).join('')}
-      ${[-0.8, -0.4, 0, 0.4, 0.8].map((u) => {
-        const x = 160 + 86 * u, y = 118 + 20 * Math.sqrt(Math.max(0, 1 - u * u));
-        return `<line x1="160" y1="182" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"
-                  stroke="#E6B85E" stroke-width=".9"/>`;
-      }).join('')}
-      <path d="M74 118Q160 158 246 118" fill="none" stroke="#E69F00"
-        stroke-width="1.2" stroke-dasharray="5 4"/>
-      <path d="M74 118Q160 78 246 118" fill="none" stroke="#E69F00" stroke-width="1.8"/>
-      <path d="M74 118L160 182L246 118" fill="none" stroke="#E69F00" stroke-width="1.8"/>
-
-      <!-- the point and its logarithm -->
-      <circle cx="120" cy="140" r="6" fill="#243B54"/>
-      <text x="104" y="146" text-anchor="end" font-size="14" font-weight="600" fill="#243B54">X</text>
-      <circle cx="132" cy="42" r="6" fill="#243B54"/>
-      <text x="132" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#243B54">log(X)</text>
-      <path d="M118 132C108 104 112 76 128 54" fill="none" stroke="#243B54"
-        stroke-width="1.6" marker-end="url(#le-a)"/>
-
-      <text x="266" y="56" text-anchor="middle" font-size="12" fill="#A08048">T_I 𝒮⁺⁺</text>
-      <text x="268" y="128" text-anchor="middle" font-size="12" fill="#A08048">𝒮⁺⁺</text>
+  bn: {
+    tag: 'Riemannian batch norm',
+    eq: '$X \\mapsto G^{-1/2}\\,X\\,G^{-1/2}$',
+    body: '$G$: Riemannian mean of the batch. Every batch is recentred at $I$. Size unchanged.',
+    art: `<svg viewBox="0 0 320 120">${ARROW('bn-a')}
+      <ellipse cx="80" cy="60" rx="66" ry="44" fill="#F8EAF2" stroke="#CC79A7" stroke-width="1"/>
+      ${[[50, 40], [72, 30], [95, 46], [60, 70], [88, 78], [108, 62], [40, 58]].map(([x, y]) =>
+        `<circle cx="${x + 8}" cy="${y}" r="4.5" fill="#CC79A7"/>`).join('')}
+      <circle cx="80" cy="56" r="6" fill="none" stroke="#243B54" stroke-width="2"/>
+      <text x="80" y="114" text-anchor="middle" font-size="13" fill="#707F8F">batch, mean G</text>
+      <path d="M152 60H180" stroke="#243B54" stroke-width="1.4" marker-end="url(#bn-a)"/>
+      <ellipse cx="248" cy="60" rx="62" ry="44" fill="#F8EAF2" stroke="#CC79A7" stroke-width="1"/>
+      ${[[218, 44], [240, 34], [263, 50], [228, 74], [256, 82], [276, 66], [208, 62]].map(([x, y]) =>
+        `<circle cx="${x}" cy="${y - 4}" r="4.5" fill="#CC79A7"/>`).join('')}
+      <circle cx="242" cy="56" r="6" fill="none" stroke="#243B54" stroke-width="2"/>
+      <text x="252" y="114" text-anchor="middle" font-size="13" fill="#707F8F">mean I</text>
+    </svg>`
+  },
+  log: {
+    tag: 'no learnable parameter',
+    eq: '$X = U\\log(\\Lambda)\\,U^{\\top}$, then $\\mathrm{Vech}(X)$',
+    body: 'The matrix logarithm flattens the cone into the symmetric matrices. Vech keeps the upper triangle.',
+    art: `<svg viewBox="0 0 320 120">${ARROW('lg-a')}
+      ${mat(symMatrix(5, 21), 14, 16, 84)}
+      <path d="M108 58H140" stroke="#243B54" stroke-width="1.4" marker-end="url(#lg-a)"/>
+      <text x="124" y="48" text-anchor="middle" font-size="13" fill="#707F8F">Vech</text>
+      ${Array.from({ length: 15 }, (_, i) => `<rect x="${158 + i * 10}" y="46" width="10" height="24"
+        fill="${red(symMatrix(5, 21)[Math.floor(i / 3)][i % 5])}" stroke="#fff" stroke-width=".6"/>`).join('')}
+      <text x="232" y="96" text-anchor="middle" font-size="13" fill="#707F8F">d(d+1)/2 entries</text>
+    </svg>`
+  },
+  fc: {
+    tag: 'Euclidean weights',
+    eq: '$\\hat y=\\mathrm{softmax}\\bigl(\\xi\\,\\mathrm{Vech}(X_L)+\\beta\\bigr)$',
+    body: '$\\xi\\in\\mathbb{R}^{K\\times d_L(d_L+1)/2}$, $\\beta\\in\\mathbb{R}^{K}$, $K$ classes. A linear classifier on the tangent space at $I$.',
+    art: `<svg viewBox="0 0 320 110">${ARROW('fc-a')}
+      ${Array.from({ length: 10 }, (_, i) => `<rect x="${12 + i * 10}" y="40" width="10" height="24"
+        fill="${red(symMatrix(5, 21)[Math.floor(i / 2)][i % 5])}" stroke="#fff" stroke-width=".6"/>`).join('')}
+      <path d="M118 52H146" stroke="#243B54" stroke-width="1.4" marker-end="url(#fc-a)"/>
+      <rect x="152" y="30" width="56" height="44" rx="3" fill="#EDEFF9" stroke="#5A6EC8" stroke-width="1.7"/>
+      <text x="180" y="58" text-anchor="middle" font-size="16" font-weight="600" fill="#5A6EC8">ξ, β</text>
+      <path d="M214 52H240" stroke="#243B54" stroke-width="1.4" marker-end="url(#fc-a)"/>
+      ${[46, 18, 10, 26].map((h, i) => `<rect x="${250 + i * 15}" y="${78 - h}" width="11" height="${h}" fill="#5A6EC8"
+        fill-opacity="${i === 0 ? .95 : .45}"/>`).join('')}
+      <text x="280" y="96" text-anchor="middle" font-size="13" fill="#707F8F">K scores</text>
     </svg>`
   }
-];
+};
 
+let instance = 0;
 export default function spdnetArch(el) {
+  const uid = 'sa' + (++instance);
   const sc = makeScene(el, { width: CW, height: CH });
   const ticker = makeTicker();
-
-  const txt = (parent, x, y, s, opts = {}) => {
-    const n = sc.node(parent, 'text', {
-      x, y, 'text-anchor': opts.anchor ?? 'middle',
-      'font-size': opts.size ?? 20, 'font-weight': opts.weight ?? 400,
-      fill: opts.fill ?? '#243B54',
-      'font-family': opts.mono ? 'var(--mono)' : 'var(--sans)'
-    });
-    n.textContent = s;
-    return n;
-  };
-
   const g = sc.g();
-
-  // ---- input stack, three covariance matrices
-  [2, 1, 0].forEach((n) => {
-    const ox = 40 + n * 12, oy = MID - 62 + n * 12, SZ = 120, k = 4, cs = SZ / k;
-    const M = symMatrix(k, 5 + n * 7);
-    for (let a = 0; a < k; a++)
-      for (let b = 0; b < k; b++)
-        sc.node(g, 'rect', {
-          x: ox + b * cs, y: oy + a * cs, width: cs + 0.4, height: cs + 0.4,
-          fill: red(M[a][b])
-        });
-    sc.node(g, 'rect', { x: ox, y: oy, width: SZ, height: SZ, fill: 'none',
-                         stroke: '#9A3D42', 'stroke-width': 1.4 });
-  });
-  txt(g, 100, MID - 86, 'input', { size: 17, fill: '#707F8F', mono: true });
-  txt(g, 100, MID + 108, 'Σ ∈ 𝒮⁺⁺', { size: 18, fill: '#707F8F', mono: true });
-
-  const arrow = (x1, x2, y = MID) => sc.node(g, 'path', {
-    d: `M${x1} ${y}H${x2}`, stroke: '#243B54', 'stroke-width': 1.8,
-    fill: 'none', 'marker-end': sc.arrow('navy')
-  });
-  arrow(176, LAYERS[0].x - 6);
-
-  // ---- the repeated BiRe block, drawn behind the layers
-  const BIRE_X = LAYERS[0].x - 24;
-  const BIRE_W = LAYERS[1].x + BW + 24 - BIRE_X;
-  sc.node(g, 'rect', {
-    x: BIRE_X, y: BY - 30, width: BIRE_W, height: BH + 86, rx: 10,
-    fill: '#F3F7FA', stroke: '#8A9AA8', 'stroke-width': 1.4, 'stroke-dasharray': '8 6'
-  });
-
-  // ---- the three layers
-  const blocks = LAYERS.map((L, i) => {
-    const gg = sc.g(g);
-    const bar = sc.node(gg, 'rect', { x: L.x, y: BY, width: BW, height: 11, rx: 2, fill: L.color });
-    const box = sc.node(gg, 'rect', {
-      x: L.x, y: BY + 11, width: BW, height: BH - 11, rx: 4,
-      fill: L.tint, stroke: L.color, 'stroke-width': 1.8
-    });
-    txt(gg, L.x + BW / 2, MID + 4, L.label, { size: 30, weight: 650, fill: L.color });
-    txt(gg, L.x + BW / 2, MID + 40, L.eq, { size: 16, fill: '#5A6B7A', mono: true });
-    if (i < 2) arrow(L.x + BW + 6, LAYERS[i + 1].x - 6);
-    return { bar, box, gg };
-  });
-  arrow(LAYERS[2].x + BW + 6, 1252);
-
-  // ---- label of the BiRe block
-  txt(g, BIRE_X + BIRE_W / 2, BY - 44, 'BiRe block   × L',
-      { size: 22, weight: 600, fill: '#5A6B7A', mono: true });
-
-  // ---- head of the network
-  sc.node(g, 'circle', { cx: 1284, cy: MID, r: 32, fill: '#F2F5F7', stroke: '#8A9AA8', 'stroke-width': 1.5 });
-  txt(g, 1284, MID + 6, 'Vech', { size: 17, weight: 600, fill: '#5A6B7A' });
-  arrow(1318, 1344);
-  [{ x: 1350, w: 112, t: 'FC', color: '#5A6EC8', tint: '#EDEFF9' },
-   { x: 1502, w: 150, t: 'softmax', color: '#8A9AA8', tint: '#F2F5F7' }].forEach((b) => {
-    sc.node(g, 'rect', { x: b.x, y: MID - 40, width: b.w, height: 80, rx: 4,
-                         fill: b.tint, stroke: b.color, 'stroke-width': 1.7 });
-    txt(g, b.x + b.w / 2, MID + 7, b.t, { size: 20, weight: 600, fill: b.color });
-    arrow(b.x + b.w + 6, b.x + b.w + 32);
-  });
-  txt(g, 1706, MID + 10, 'ŷ', { size: 30, fill: '#243B54' });
-
   const ghost = el.classList.contains('ghost');
-  const hint = txt(g, CW / 2, CH - 34, 'press → to zoom on each layer',
-                   { size: 20, fill: '#8A9AA8', mono: true });
-  if (ghost) hint.setAttribute('opacity', 0);
 
-  // ---- detail cards, plain HTML so KaTeX renders
-  const cards = CARDS.map((c, i) => {
-    const d = document.createElement('div');
-    d.className = 'arch-card';
-    d.style.borderLeftColor = LAYERS[i].color;
+  // ---- input
+  covGlyph(sc, g, 40, MID - 62, 110, { n: 6, seed: 5, stack: 2 });
+  rich(sc, g, 104, MID - 86, 'input', { size: 17, fill: COL.slate, mono: true });
+  arrow(sc, g, 180, L.bimap.x - 32, MID);
+
+  // ---- the repeated block
+  const gx = L.bimap.x - 22, gw = L.bn.x + L.bn.w + 22 - gx;
+  sc.node(g, 'rect', { x: gx, y: BY - 34, width: gw, height: BH + 64, rx: 10,
+                       fill: '#F3F7FA', stroke: '#8A9AA8', 'stroke-width': 1.4, 'stroke-dasharray': '8 6' });
+  rich(sc, g, gx + gw / 2, BY - 48, 'block ℓ,  repeated for ℓ = 1, …, L', { size: 21, weight: 600, fill: COL.slate, mono: true });
+
+  const boxes = {};
+  ORDER.forEach((k) => {
+    const b = L[k];
+    boxes[k] = layerBox(sc, g, { ...b, y: BY, h: BH, size: k === 'bimap' || k === 'reeig' ? 27 : 28 });
+  });
+  arrow(sc, g, L.bimap.x + L.bimap.w + 5, L.reeig.x - 5, MID);
+  arrow(sc, g, L.reeig.x + L.reeig.w + 5, L.bn.x - 5, MID);
+  arrow(sc, g, L.bn.x + L.bn.w + 5, L.log.x - 5, MID);
+  arrow(sc, g, L.log.x + L.log.w + 5, VECH.cx - VECH.r - 4, MID);
+  sc.node(g, 'circle', { cx: VECH.cx, cy: MID, r: VECH.r, fill: COL.greyT, stroke: COL.grey, 'stroke-width': 1.5 });
+  rich(sc, g, VECH.cx, MID + 6, 'Vech', { size: 17, weight: 600, fill: COL.slate });
+  arrow(sc, g, VECH.cx + VECH.r + 4, L.fc.x - 5, MID);
+  arrow(sc, g, L.fc.x + L.fc.w + 5, 1610, MID);
+  rich(sc, g, 1640, MID + 11, 'ŷ', { size: 34 });
+  rich(sc, g, L.fc.x + L.fc.w / 2, BY + BH + 30, '+ softmax', { size: 17, fill: COL.slate, mono: true });
+
+  // ---- size track, under the diagram
+  const TY = BY + BH + 112;
+  const track = sc.g(g);
+  sc.node(track, 'line', { x1: 40, y1: TY, x2: 1700, y2: TY, stroke: '#DCE3E8', 'stroke-width': 1.2 });
+  rich(sc, track, 40, TY + 116, 'size of the representation after each layer · grey: BNCI2014-001', { anchor: 'start', size: 16, fill: COL.slate, mono: true });
+  const STOPS = [
+    { x: 104,  sz: 58, kind: 'mat', n: 6, lab: 'C × C',             ex: '22 × 22' },
+    { x: 457,  sz: 42, kind: 'mat', n: 4, lab: 'd_ℓ × d_ℓ',         ex: '16 × 16' },
+    { x: 709,  sz: 42, kind: 'mat', n: 4, lab: 'd_ℓ × d_ℓ',         ex: '16 × 16' },
+    { x: 964,  sz: 42, kind: 'mat', n: 4, lab: 'd_L × d_L',         ex: '16 × 16' },
+    { x: 1205, sz: 42, kind: 'mat', n: 4, lab: 'd_L × d_L',         ex: '16 × 16' },
+    { x: 1308, sz: 64, kind: 'vec', n: 10, lab: 'd_L(d_L+1)/2',     ex: '136' },
+    { x: 1640, sz: 22, kind: 'vec', n: 4, lab: 'K',                  ex: '4' }
+  ];
+  STOPS.forEach((s, i) => {
+    if (s.kind === 'mat') {
+      const M = symMatrix(s.n, 30 + i);
+      const c = s.sz / s.n;
+      for (let a = 0; a < s.n; a++)
+        for (let b = 0; b < s.n; b++)
+          sc.node(track, 'rect', { x: s.x - s.sz / 2 + b * c, y: TY - s.sz / 2 + a * c, width: c + .4, height: c + .4, fill: red(M[a][b]) });
+      sc.node(track, 'rect', { x: s.x - s.sz / 2, y: TY - s.sz / 2, width: s.sz, height: s.sz, fill: 'none', stroke: '#9A3D42' });
+    } else {
+      const c = s.sz / s.n;
+      for (let a = 0; a < s.n; a++)
+        sc.node(track, 'rect', { x: s.x - 6, y: TY - s.sz / 2 + a * c, width: 12, height: c + .3,
+                                 fill: i === STOPS.length - 1 ? COL.fc : red(((a * 37) % 11) / 6 - .9),
+                                 'fill-opacity': i === STOPS.length - 1 ? .5 + .5 * (a === 0) : 1 });
+      sc.node(track, 'rect', { x: s.x - 6, y: TY - s.sz / 2, width: 12, height: s.sz, fill: 'none', stroke: '#9A3D42' });
+    }
+    rich(sc, track, s.x, TY + 56, s.lab, { size: 19, fill: COL.navy, mono: true });
+    rich(sc, track, s.x, TY + 82, s.ex, { size: 16, fill: COL.slate, mono: true });
+  });
+
+  // ---- detail cards, HTML so KaTeX renders
+  const cards = {};
+  ORDER.forEach((k) => {
+    const c = CARDS[k], d = document.createElement('div');
+    d.className = 'arch-card' + (SIDE[k] === 'left' ? ' left' : '');
+    d.style.borderLeftColor = L[k].color;
     d.innerHTML =
-      `<div class="tag" style="color:${LAYERS[i].color}">${c.tag}</div>` +
-      `<h4 style="color:${LAYERS[i].color}">${c.title}</h4>` +
-      `<div class="eq">${c.eq}</div>` +
-      `<div class="art">${c.art}</div>` +
-      `<p>${c.body}</p>`;
+      `<div class="tag" style="color:${L[k].color}">${c.tag}</div>` +
+      `<h4 style="color:${L[k].color}">${L[k].label.replace(/_ℓ/, '<sub>ℓ</sub>')}</h4>` +
+      `<div class="eq">${c.eq}</div><div class="art">${c.art.replace(/(bm|bn|lg|fc)-a/g, `$1-a-${uid}`)}</div><p>${c.body}</p>`;
     el.appendChild(d);
-    window.renderFigureMath?.(d);      // the slides were typeset before this card existed
-    return d;
+    window.renderFigureMath?.(d);
+    cards[k] = d;
   });
 
   // ---- viewBox windows
-  const clampX = (x) => Math.max(0, Math.min(CW - ZW, x));
-  const VB = [
-    [0, 0, CW, CH],
-    [clampX(LAYERS[0].x - 70), MID - ZH / 2, ZW, ZH],
-    [clampX(LAYERS[1].x - 70), MID - ZH / 2, ZW, ZH],
-    [clampX(LAYERS[2].x - 70), MID - ZH / 2, ZW, ZH],
-    [0, 0, CW, CH]
-  ];
+  const win = (k) => {
+    const b = L[k];
+    const x0 = SIDE[k] === 'right' ? b.x - 70 : b.x + b.w + 70 - ZW;
+    return [Math.max(0, Math.min(CW - ZW, x0)), MID - ZH / 2 + 10, ZW, ZH];
+  };
+  const VB = [[0, 0, CW, CH], ...ORDER.map(win), [0, 0, CW, CH]];
 
   let step = 0, from = VB[0].slice(), to = VB[0].slice();
-
   function render(t) {
     const vb = from.map((v, i) => v + (to[i] - v) * t);
     sc.svg.setAttribute('viewBox', vb.map((v) => v.toFixed(1)).join(' '));
-
-    blocks.forEach((b, i) => {
-      const focus = step >= 1 && step <= 3 && step - 1 === i;
-      const dim = step === 4 && i > 0;
-      b.box.setAttribute('stroke-width', focus ? 3.2 : 1.8);
-      b.gg.setAttribute('opacity', dim ? 0.42 : 1);
-      b.bar.setAttribute('opacity', step === 4 && i > 0 ? 0.3 : 1);
+    ORDER.forEach((k, i) => {
+      const focus = step === i + 1;
+      boxes[k].box.setAttribute('stroke-width', focus ? 3.4 : 1.8);
+      cards[k].classList.toggle('on', focus && t > 0.55);
     });
-
-    cards.forEach((c, i) => c.classList.toggle('on', step - 1 === i && t > 0.55));
-    hint.setAttribute('opacity', step === 0 ? 1 : 0);
-    hint.textContent = step === 4 ? 'only BiMap carries parameters' : 'press → to zoom on each layer';
-    if (step === 4) hint.setAttribute('opacity', t);
   }
-
   render(1);
 
   return {
     setStep(n) {
-      if (n === step) return;
-      const cur = (sc.svg.getAttribute('viewBox') || VB[0].join(' ')).split(' ').map(Number);
-      from = cur;
+      if (ghost || n === step) return;
+      from = (sc.svg.getAttribute('viewBox') || VB[0].join(' ')).split(' ').map(Number);
       to = VB[Math.max(0, Math.min(VB.length - 1, n))].slice();
       step = n;
       ticker.run(620, render);

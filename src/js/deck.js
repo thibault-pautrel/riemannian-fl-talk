@@ -15,7 +15,9 @@ import spdCone from './figures/spd-cone.js';
 import classifyFlat from './figures/classify-flat.js';
 import sites from './figures/sites.js';
 import spdnetArch from './figures/spdnet-arch.js';
-import fedRound, { fedRoundStatic } from './figures/fed-round.js';
+import fedRound, { fedRoundStatic, fedRoundCov } from './figures/fed-round.js';
+import { flScenarios, flScenariosBN, archPair, covMatrix } from './figures/fl-blocks.js';
+import { pflBars, pflCurves, bnBars, lowData } from './figures/pfl-results.js';
 import localOpt from './figures/local-opt.js';
 import { aggExisting, aggProposed } from './figures/aggregation.js';
 import reconstruction from './figures/reconstruction.js';
@@ -73,6 +75,7 @@ const deck = new Reveal({
   plugins: [Notes]
 });
 
+window.deck = deck;
 register('title-manifold', titleManifold);
 register('exp-map', expMap);
 register('tangent-space', tangentSpace);
@@ -88,6 +91,15 @@ register('sites', sites);
 register('spdnet-arch', spdnetArch);
 register('fed-round', fedRound);
 register('fed-round-static', fedRoundStatic);
+register('fed-round-cov', fedRoundCov);
+register('fl-scenarios', flScenarios);
+register('fl-scenarios-bn', flScenariosBN);
+register('arch-pair', archPair);
+register('cov-matrix', covMatrix);
+register('pfl-bars', pflBars);
+register('pfl-curves', pflCurves);
+register('bn-bars', bnBars);
+register('low-data', lowData);
 register('local-opt', localOpt);
 register('agg-existing', aggExisting);
 register('agg-proposed', aggProposed);

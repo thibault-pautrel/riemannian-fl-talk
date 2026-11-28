@@ -15,30 +15,30 @@ const DATASETS = [
     name: 'BNCI2014_001', chance: 25.0, subj: 9, chan: 22, cls: 4,
     central: { spd: [55.4, 3.0], eeg: [61.4, 1.5] },
     fed: {
-      'SPDNet ProjAvg': [[52.8, 1.8], [43.3, 2.4], [39.6, 1.7], [35.1, 2.6]],
-      'SPDNet RLAvg':   [[52.9, 1.6], [43.1, 2.3], [39.3, 2.0], [33.9, 2.8]],
-      'SPDNet RetAvg':  [[53.2, 1.7], [42.5, 1.5], [39.3, 1.7], [36.4, 2.0]],
-      'EEGNet':         [[57.0, 2.0], [35.7, 2.4], [33.8, 2.6], [30.3, 2.5]]
+      'SPDNet ProjAvg': [[55.1, 1.8], [43.3, 1.9], [39.0, 2.2], [35.7, 2.0]],
+      'SPDNet RLAvg':   [[55.2, 1.6], [43.9, 1.6], [39.4, 1.0], [35.9, 1.4]],
+      'SPDNet RetAvg':  [[54.7, 2.3], [43.3, 0.8], [41.3, 2.2], [34.9, 0.9]],
+      'EEGNet':         [[53.2, 1.9], [30.0, 2.2], [28.6, 1.2], [27.4, 2.1]]
     }
   },
   {
     name: 'Weibo2014', chance: 14.3, subj: 10, chan: 60, cls: 7,
     central: { spd: [48.3, 1.4], eeg: [50.2, 1.8] },
     fed: {
-      'SPDNet ProjAvg': [[41.6, 2.2], [24.3, 1.5], [20.2, 1.1], [17.9, 1.1]],
-      'SPDNet RLAvg':   [[41.7, 1.9], [23.7, 1.7], [20.1, 1.8], [17.5, 0.9]],
-      'SPDNet RetAvg':  [[42.8, 1.9], [23.2, 1.8], [20.7, 1.8], [18.1, 1.2]],
-      'EEGNet':         [[47.0, 1.9], [17.4, 0.9], [15.9, 1.0], [15.4, 1.3]]
+      'SPDNet ProjAvg': [[46.9, 1.9], [23.6, 2.0], [20.8, 1.7], [17.5, 2.0]],
+      'SPDNet RLAvg':   [[46.9, 1.9], [23.8, 2.0], [21.2, 2.2], [17.4, 1.5]],
+      'SPDNet RetAvg':  [[47.0, 1.9], [24.6, 1.8], [21.5, 1.9], [17.1, 1.0]],
+      'EEGNet':         [[38.4, 1.4], [15.6, 1.6], [14.8, 0.9], [14.7, 1.1]]
     }
   },
   {
     name: 'Cho2017', chance: 50.0, subj: 52, chan: 64, cls: 2,
     central: { spd: [63.5, 1.3], eeg: [67.7, 1.4] },
     fed: {
-      'SPDNet ProjAvg': [[59.5, 1.0], [55.1, 1.5], [54.2, 1.6], [52.9, 1.7]],
-      'SPDNet RLAvg':   [[59.6, 1.1], [55.3, 1.0], [54.3, 1.3], [52.3, 1.0]],
-      'SPDNet RetAvg':  [[60.8, 1.0], [51.3, 1.7], [50.5, 1.5], [50.3, 0.5]],
-      'EEGNet':         [[67.7, 0.6], [52.2, 1.3], [51.5, 1.1], [51.0, 0.8]]
+      'SPDNet ProjAvg': [[62.9, 0.8], [55.6, 1.5], [53.9, 1.3], [52.0, 1.2]],
+      'SPDNet RLAvg':   [[62.9, 0.8], [55.7, 0.9], [53.4, 1.7], [52.1, 1.1]],
+      'SPDNet RetAvg':  [[62.9, 0.7], [54.1, 1.9], [52.8, 1.6], [51.8, 1.0]],
+      'EEGNet':         [[66.6, 0.7], [50.0, 0.0], [50.1, 0.7], [50.1, 0.9]]
     }
   }
 ];
@@ -191,9 +191,9 @@ export function fedBars(el) {
   const ticker = makeTicker();
 
   const AX = 82;                       // left margin, the shared axis
-  const GAP = 46;                      // space between two panels
+  const GAP = 62;                      // space between two panels
   const Y0 = 132, Y1 = H - 92;         // plot area, same for the three panels
-  const PW = (W - AX - 30 - 2 * GAP) / 3;
+  const PW = (W - AX - 62 - 2 * GAP) / 3;
   const MAX = 70;
   const scale = (Y1 - Y0) / MAX;
   const yOf = (v) => Y1 - v * scale;
@@ -234,8 +234,8 @@ export function fedBars(el) {
     // chance level
     sc.node(g, 'line', { x1: PX, y1: yOf(D.chance), x2: PX + PW, y2: yOf(D.chance),
                          stroke: CHANCE, 'stroke-width': 1.6, 'stroke-dasharray': '6 5' });
-    textNode(sc, g, PX + PW - 4, yOf(D.chance) - 8, `chance ${D.chance.toFixed(1)}`,
-             { anchor: 'end', size: 14, fill: CHANCE });
+    textNode(sc, g, PX + PW + 5, yOf(D.chance) + 5, 'chance',
+             { anchor: 'start', size: 14, fill: CHANCE });
 
     const groups = BUDGETS.map((b, j) => {
       const cx = PX + groupW * (j + 0.5);

@@ -1,117 +1,158 @@
-<!-- ═══════════ Section 5 · divider ═══════════ -->
+<!-- ═══════════ Section 7 · divider ═══════════ -->
 <section class="fullbleed on-navy" data-background-color="#243B54">
+  <div class="fig-bg ghost mid wide" data-figure="perspectives"></div>
+  <div class="scrim"></div>
   <div class="layer fullbleed">
-    <div class="kicker">Section 5</div>
-    <h1 style="margin-top:28px;">Conclusion<br>and perspectives</h1>
-    <div class="meta">
-      <div>What the framework buys, what it costs, and what comes next</div>
-    </div>
+    <div class="kicker">Section 7</div>
+    <h1 style="margin-top:28px;">Perspectives</h1>
+    <div class="meta"><div>Current and future work</div></div>
   </div>
-  <aside class="notes">
-    Court. Enchaîner directement sur la conclusion.
-  </aside>
 </section>
 
-<!-- ═══════════ S · Conclusion ═══════════ -->
+<!-- ═══════════ Current work ═══════════ -->
 <section>
-  <h2>Conclusion</h2>
-
-  <div class="block lg" style="margin-top:0;">
-    <div class="block-title">DP-RFedProj</div>
-    Record-level private federated learning on compact submanifolds,
-    with closed-form projections for aggregation.
-  </div>
-
-  <ol class="steps lg" style="margin-top:20px;">
-    <li class="fragment">
-      <span class="tt">The accounting detaches from the geometry</span>
-      <div class="dd">
-        A fixed ambient metric makes the privacy analysis independent of the
-        manifold, the aggregator and the local optimiser.
-      </div>
-    </li>
-    <li class="fragment">
-      <span class="tt">The analysis covers the regime we actually run</span>
-      <div class="dd">
-        Many local steps, partial participation, heterogeneous clients.
-      </div>
-    </li>
-    <li class="fragment">
-      <span class="tt">Privacy reverses the ranking</span>
-      <div class="dd">
-        On EEG motor imagery, the Riemannian architecture wins once noise is
-        added, and projection-based aggregation matches the retraction-based
-        one at a fraction of the compute.
-      </div>
-    </li>
-  </ol>
-
-  <div class="consequence fragment" style="margin-top:26px;">
-    <div class="tag">Limitation: geometry</div>
-    <div class="bd">
-      <li> The framework needs a <strong>compact</strong> submanifold under the
-      Euclidean-induced metric. </li>
-      <li>Iterate-dependent metrics with no ambient
-      projection are left out (SPD-AI).</li>
+  <h2>Current work</h2>
+  <div class="pcards two">
+    <div class="pcard">
+      <svg viewBox="0 0 420 200" aria-hidden="true">
+        <ellipse cx="110" cy="100" rx="86" ry="58" fill="#F8EAF2" stroke="#CC79A7" stroke-width="1.4" transform="rotate(-24 110 100)"/>
+        <g fill="#CC79A7">
+          <circle cx="60" cy="128" r="6"/><circle cx="88" cy="96" r="6"/><circle cx="120" cy="78" r="6"/>
+          <circle cx="150" cy="62" r="6"/><circle cx="104" cy="120" r="6"/><circle cx="140" cy="94" r="6"/>
+          <circle cx="76" cy="76" r="6"/><circle cx="168" cy="84" r="6"/>
+        </g>
+        <path d="M214 100H252" stroke="#243B54" stroke-width="2"/><path d="M256 100l-10-6v12z" fill="#243B54"/>
+        <circle cx="330" cy="100" r="56" fill="#F8EAF2" stroke="#CC79A7" stroke-width="1.4"/>
+        <g fill="#CC79A7">
+          <circle cx="300" cy="118" r="6"/><circle cx="318" cy="86" r="6"/><circle cx="344" cy="76" r="6"/>
+          <circle cx="362" cy="100" r="6"/><circle cx="334" cy="124" r="6"/><circle cx="350" cy="140" r="6"/>
+          <circle cx="306" cy="66" r="6"/><circle cx="370" cy="124" r="6"/>
+        </g>
+        <text x="110" y="192" text-anchor="middle" font-size="15" fill="#707F8F">centre only</text>
+        <text x="330" y="192" text-anchor="middle" font-size="15" fill="#707F8F">centre and spread</text>
+      </svg>
+      <div class="tt">Multivariate Riemannian batch norm</div>
+      <div class="dd">Normalise the spread of the batch, not only its centre, through the empirical Fisher matrix.</div>
+      <div class="with">with Florent Bouchard and Matthieu Gallet</div>
+    </div>
+    <div class="pcard">
+      <svg viewBox="0 0 420 200" aria-hidden="true">
+        <circle cx="150" cy="100" r="76" fill="none" stroke="#6AC0D6" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <rect x="118" y="84" width="64" height="32" rx="5" fill="#E7F1F9" stroke="#0072B2" stroke-width="1.6"/>
+        <text x="150" y="105" text-anchor="middle" font-size="15" font-weight="600" fill="#0072B2">server</text>
+        <g fill="#FCF2DF" stroke="#E69F00" stroke-width="1.6">
+          <circle cx="150" cy="30" r="15"/><circle cx="84" cy="138" r="15"/><circle cx="216" cy="138" r="15"/>
+          <circle cx="82" cy="62" r="15"/><circle cx="218" cy="62" r="15"/>
+        </g>
+        <path d="M262 100H330" stroke="#B2182B" stroke-width="1.8" stroke-dasharray="6 5"/>
+        <path d="M258 100l10-6v12z" fill="#B2182B"/>
+        <circle cx="356" cy="100" r="22" fill="#fff" stroke="#B2182B" stroke-width="2"/>
+        <text x="356" y="107" text-anchor="middle" font-size="22" font-weight="700" fill="#B2182B">?</text>
+        <text x="356" y="146" text-anchor="middle" font-size="15" fill="#B2182B">new subject</text>
+        <text x="356" y="166" text-anchor="middle" font-size="15" fill="#B2182B">no or few labels</text>
+      </svg>
+      <div class="tt">Cross-subject decoding</div>
+      <div class="dd">A new subject arrives with no or few labelled trials. And client-level privacy, to protect whole subjects?</div>
     </div>
   </div>
-
   <aside class="notes">
-    Trois points, puis la limite géométrique, qui est celle qui compte pour
-    cet auditoire. Les autres limites arrivent sur la slide suivante.
+    Batch norm: the current layer only recentres. The multivariate version also
+    whitens, with the Fisher matrix. Cross-subject: build the head of a new
+    subject without labels, and protect a whole subject rather than one trial.
   </aside>
 </section>
 
-
-<!-- ═══════════ S · Perspectives ═══════════ -->
+<!-- ═══════════ Future work ═══════════ -->
 <section>
-  <h2>Perspectives</h2>
-  <div class="fig fig-wide" data-figure="perspectives" style="--fig-ar:1560/680;"></div>
-  <p class="fragment" data-fig-step="1" style="display:none"></p>
-  <p class="fragment" data-fig-step="2" style="display:none"></p>
-  <aside class="notes">
-    Deux cartes, un clic chacune.
-    1. Cross-subject: un nouveau sujet arrive sans etiquettes. L'alignement passe
-       par un recentrage sur un point de reference commun, qui est une operation
-       geometrique. Ce point est une statistique des donnees, donc il doit entrer
-       dans la comptabilite du budget.
-    2. Decentralise: plus de serveur. Les clients n'echangent qu'avec leurs
-       voisins, et il faut encore atteindre un consensus sur la variete. Qui
-       projette, contre qui se protege-t-on, et la comptabilite se detache-t-elle
-       toujours de la geometrie.
-  </aside>
-</section>
-<!-- ═══════════ References ═══════════ -->
-<section>
-  <h2>References</h2>
-  <div class="cols refs" style="gap:44px; align-items:start; font-size:20px;">
-    <div>
-      <p class="note">Riemannian federated learning</p>
-      <p>Li and Ma. Federated learning on Riemannian manifolds. 2022.</p>
-      <p>Huang et al. Riemannian federated learning via averaging gradient streams. 2024.</p>
-      <p>Zhang et al. Nonconvex federated learning on compact smooth submanifolds. 2024.</p>
-      <p>Wang et al. Zeroth-order federated learning on compact submanifolds. 2025.</p>
-      <p>Huang et al. PriRFed. 2026.</p>
-      <p>McMahan et al. Communication-efficient learning from decentralized data. 2017.</p>
+  <h2>Future work</h2>
+  <div class="pcards four">
+    <div class="pcard">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <g stroke="#243B54" stroke-width="1.6">
+          <line x1="60" y1="40" x2="120" y2="22"/><line x1="120" y1="22" x2="180" y2="40"/>
+          <line x1="180" y1="40" x2="190" y2="104"/><line x1="190" y1="104" x2="120" y2="130"/>
+          <line x1="120" y1="130" x2="50" y2="104"/><line x1="50" y1="104" x2="60" y2="40"/>
+          <line x1="60" y1="40" x2="190" y2="104"/>
+        </g>
+        <g fill="#FCF2DF" stroke="#E69F00" stroke-width="1.8">
+          <circle cx="60" cy="40" r="13"/><circle cx="120" cy="22" r="13"/><circle cx="180" cy="40" r="13"/>
+          <circle cx="190" cy="104" r="13"/><circle cx="120" cy="130" r="13"/><circle cx="50" cy="104" r="13"/>
+        </g>
+        <path d="M108 66l24 24M132 66l-24 24" stroke="#B2182B" stroke-width="3"/>
+      </svg>
+      <div class="tt">Decentralised learning</div>
+      <div class="dd">No server: consensus on the manifold from exchanges between neighbours.</div>
+      <div class="with">with Aurélien Bellet</div>
     </div>
-    <div>
-      <p class="note">Privacy, geometry, EEG</p>
-      <p>Dwork et al. Calibrating noise to sensitivity in private data analysis. 2006.</p>
-      <p>Dong, Roth and Su. Gaussian differential privacy. 2022.</p>
-      <p>Han et al. Differentially private Riemannian optimization. 2024.</p>
-      <p>Zhu et al. Deep leakage from gradients. 2019.</p>
-      <p>Absil and Malick. Projection-like retractions on matrix manifolds. 2012.</p>
-      <p>Huang and Van Gool. A Riemannian network for SPD matrix learning. 2017.</p>
-      <p>Lawhern et al. EEGNet. 2018.</p>
-      <p>Chevallier et al. The largest EEG-based BCI reproducibility study. 2024.</p>
+    <div class="pcard">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect x="60" y="40" width="120" height="70" rx="6" fill="#F8EAF2" stroke="#CC79A7" stroke-width="2"/>
+        <text x="120" y="82" text-anchor="middle" font-size="20" font-weight="700" fill="#CC79A7">BatchNorm</text>
+        <path d="M120 6l34 12v22c0 22-15 34-34 40-19-6-34-18-34-40V18z" fill="#243B54" opacity=".12"/>
+        <path d="M120 112l18 7v12c0 11-8 17-18 20-10-3-18-9-18-20v-12z" fill="#243B54"/>
+        <path d="M112 132l6 6 10-12" stroke="#fff" stroke-width="2.6" fill="none"/>
+      </svg>
+      <div class="tt">Private batch norm</div>
+      <div class="dd">Batch statistics mix the records of a batch. A batch norm with record-level privacy.</div>
+    </div>
+    <div class="pcard">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect x="20" y="30" width="80" height="80" fill="#F4C9C2" stroke="#9A3D42" stroke-width="1.4"/>
+        <rect x="150" y="50" width="50" height="50" fill="#F4C9C2" stroke="#9A3D42" stroke-width="1.4"/>
+        <text x="60" y="130" text-anchor="middle" font-size="14" fill="#707F8F">64 electrodes</text>
+        <text x="175" y="130" text-anchor="middle" font-size="14" fill="#707F8F">22 electrodes</text>
+        <path d="M106 70H142" stroke="#243B54" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <text x="124" y="60" text-anchor="middle" font-size="18" fill="#B2182B">?</text>
+      </svg>
+      <div class="tt">Heterogeneous inputs</div>
+      <div class="dd">Clients with different montages, so covariances of different sizes. Transfer learning.</div>
+    </div>
+    <div class="pcard">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect x="20" y="20" width="60" height="44" rx="4" fill="#E7F1F9" stroke="#0072B2" stroke-width="1.6"/>
+        <path d="M26 42q6-14 12 0t12 0 12 0 12 0" fill="none" stroke="#0072B2" stroke-width="1.6"/>
+        <rect x="20" y="86" width="60" height="44" rx="4" fill="#E4F5EE" stroke="#009E73" stroke-width="1.6"/>
+        <circle cx="36" cy="108" r="6" fill="#009E73"/><circle cx="64" cy="108" r="6" fill="#009E73" opacity=".5"/>
+        <path d="M84 42L140 72M84 108L140 78" stroke="#243B54" stroke-width="1.6"/>
+        <rect x="142" y="52" width="76" height="46" rx="6" fill="#EDEFF9" stroke="#5A6EC8" stroke-width="1.8"/>
+        <text x="180" y="81" text-anchor="middle" font-size="15" font-weight="600" fill="#5A6EC8">fusion</text>
+      </svg>
+      <div class="tt">Multimodal learning</div>
+      <div class="dd">EEG with other signals, each modality with its own geometry.</div>
     </div>
   </div>
-  <aside class="notes">
-    Slide de secours. Ne pas la montrer, y revenir seulement si une question
-    porte sur une référence précise.
-  </aside>
 </section>
-<!-- ═══════════ S · Thanks ═══════════ -->
+
+<!-- ═══════════ Papers ═══════════ -->
+<section>
+  <h2>Papers</h2>
+  <div class="papers">
+    <div class="paper">
+      <img src="/src/assets/qr/eusipco.svg" alt="QR code to arXiv:2604.22494">
+      <div class="venue acc">EUSIPCO 2026 &middot; accepted</div>
+      <div class="ti">FedSPDnet: geometry-aware federated deep learning with SPDnet</div>
+      <div class="ab">Standard federated learning with SPDNet, ProjAvg and RLAvg.</div>
+      <div class="ax">arXiv:2604.22494</div>
+    </div>
+    <div class="paper">
+      <img src="/src/assets/qr/icassp.svg" alt="QR code to arXiv:2609.29037">
+      <div class="venue">ICASSP 2027 &middot; submitted</div>
+      <div class="ti">Personalised federated learning for Riemannian and Euclidean EEG decoding</div>
+      <div class="ab">Local heads for SPDNet and EEGNet.</div>
+      <div class="ax">arXiv:2609.29037</div>
+    </div>
+    <div class="paper">
+      <img src="/src/assets/qr/tmlr.svg" alt="QR code to arXiv:2610.33712">
+      <div class="venue">TMLR &middot; submitted</div>
+      <div class="ti">Projection-based federated learning on compact submanifolds with geometry-independent differential privacy</div>
+      <div class="ab">DP-RFedProj, privacy and convergence.</div>
+      <div class="ax">arXiv:2610.33712</div>
+    </div>
+  </div>
+  <aside class="notes">Leave this slide on during questions, people scan the codes.</aside>
+</section>
+
+<!-- ═══════════ Thanks ═══════════ -->
 <section class="fullbleed on-navy" data-background-color="#243B54">
   <div class="fig-bg" data-figure="title-manifold"></div>
   <div class="scrim"></div>
@@ -123,7 +164,4 @@
       <div class="affil">L2S, CentraleSup&eacute;lec, Universit&eacute; Paris-Saclay</div>
     </div>
   </div>
-  <aside class="notes">
-    Garder la figure de la variété à l'écran pendant les questions.
-  </aside>
 </section>

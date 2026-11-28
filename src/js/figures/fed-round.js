@@ -1,13 +1,14 @@
 import { makeScene } from './scene.js';
 import { makeTicker } from '../anim.js';
+import { covGlyph } from './blocks.js';
 
 /* One communication round, following FL_schema.tex.
    Five clients, three selected. Steps: broadcast, local optimisation,
    upload, aggregation. Steps 2 and 4 are the ones that matter, so the
    rest of the picture dims while they play. */
 
-const CW = 640, CH = 560;
-const CX = 320, CY = 285, R = 215, CR = 52;
+const CW = 760, CH = 560;
+const CX = 380, CY = 285, R = 215, CR = 52;
 const SW = 200, SH = 84;
 
 const NAVY = '#243B54', SLATE = '#8A9AA8';
@@ -54,7 +55,7 @@ function ringPath(cx, cy, r, frac) {
          `${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}`;
 }
 
-function build(el, STATIC = false) {
+function build(el, STATIC = false, opts = {}) {
   const sc = makeScene(el, { width: CW, height: CH });
   const ticker = makeTicker();
 
@@ -117,6 +118,12 @@ function build(el, STATIC = false) {
       const M = lerp(up.P0, up.P1, 0.5);
       up.Ctl = { x: M.x - n.x * 26, y: M.y - n.y * 26 };
     }
+    // the client's own trials, as covariance matrices beside it
+    if (opts.cov) {
+      const side = p.x >= CX - 1 ? 1 : -1;
+      covGlyph(sc, gNode, p.x + side * (CR + 22) - (side < 0 ? 52 : 0), p.y - 30, 44,
+               { n: 5, seed: 3 + 5 * c.id, stack: 2 });
+    }
     return { c, p, circle, ring, name, data, down, up };
   });
 
@@ -144,7 +151,7 @@ function build(el, STATIC = false) {
     let g1 = step > 1 ? 1 : step === 1 ? t : 0;
     let g2 = step > 2 ? 1 : step === 2 ? t : 0;
     let g3 = step > 3 ? 1 : step === 3 ? t : 0;
-    let g4 = step === 4 ? t : 0;
+    let g4 = step === 4 ? t : step > 4 ? 1 : 0;
     if (STATIC) { g1 = 1; g2 = 1; g3 = 1; g4 = 0; }
 
     // the two key steps dim the rest of the picture
@@ -224,3 +231,4 @@ function build(el, STATIC = false) {
 
 export default (el) => build(el, false);
 export const fedRoundStatic = (el) => build(el, true);
+export const fedRoundCov = (el) => build(el, false, { cov: true });

@@ -1,31 +1,3 @@
-<!-- ═══════════ Riemannian federated learning ═══════════ -->
-<section>
-  <h2>Riemannian Federated Learning</h2>
-  <div class="cols w64" style="gap:40px; align-items:center;">
-    <div class="fig" data-figure="fed-round-static"></div>
-    <div>
-      <p>Now:
-         $\theta\in\mathcal{M}$, a compact submanifold of $\mathbb{R}^{d\times p}$.</p>
-
-      <div class="block" style="border-left-color:#E69F00;">
-        <div class="block-title">Local optimisation</div>
-        $\displaystyle\theta_t^{(i)}\approx\arg\min_{\theta\in\mathcal{M}}
-          F_i\bigl(\theta,\mathcal{D}^{(i)}\bigr)$
-      </div>
-
-      <div class="block" style="border-left-color:var(--c1);">
-        <div class="block-title">Aggregation</div>
-        $\displaystyle\theta_{t+1}\leftarrow\operatorname{Agg}
-          \bigl(\theta_t,\theta_t^{(i)}\bigr)\in\mathcal{M}$
-      </div>
-
-    </div>
-  </div>
-  <aside class="notes">
-    Même schéma que la slide précédente, figé. Insister: seules ces deux étapes changent.
-  </aside>
-</section>
-
 <!-- ═══════════ Local optimisation ═══════════ -->
 <section>
   <h2>Local optimisation <span class="hint">client side</span></h2>
@@ -111,7 +83,7 @@
 
 <!-- ═══════════ Aggregation, proposed ═══════════ -->
 <section>
-<h2>Aggregation <span class="hint">what we propose</span></h2>
+<h2>Aggregation <span class="hint">what we propose &middot; EUSIPCO 2026</span></h2>
 <div class="cols w46" style="gap:36px; align-items:center;">
 <div>
   <p class="note" style="margin-bottom:18px; font-size:23px;">
@@ -140,6 +112,10 @@
 
 </div>
 <div class="fig" data-figure="agg-proposed"></div>
+</div>
+<div class="consequence fragment" style="margin-top:6px;">
+  <div class="tag">Cost</div>
+  <div class="bd">One projection per round, the same as the local step. ProjAvg is 9 to 18 times cheaper than RetAvg on our EEG experiments.</div>
 </div>
 <aside class="notes">
     Mentionner les r-barycentres de Bouchard et al. Insister sur le coût: une projection,

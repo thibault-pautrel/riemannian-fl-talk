@@ -1,301 +1,124 @@
+<!-- ═══════════ Section 6 · divider ═══════════ -->
+<section class="fullbleed on-navy" data-background-color="#243B54">
+  <div class="fig-bg ghost mid wide" data-figure="adjacency"></div>
+  <div class="scrim"></div>
+  <div class="layer fullbleed">
+    <div class="kicker">Section 6</div>
+    <h1 style="margin-top:28px;">Differential privacy</h1>
+    <div class="meta">
+      <div>Protecting the records behind the shared parameters</div>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════ Keeping data on the client is not enough ═══════════ -->
 <section>
   <h2>Keeping data on the client is not enough</h2>
-  <p class="note" style="margin:-10px 0 2px;">
-    A client sends a submission $\Delta^{(i)}$, built from $\theta_t$ and its local
-    iterate. That submission is a known, deterministic function of its records.
-  </p>
-  <div class="fig fig-wide" data-figure="reconstruction"></div>
-  <div class="cols" style="gap:44px; margin-top:2px;">
-    <div>
-      <p class="fragment" data-fig-step="1">
-        The server observes $\Delta^{(i)}$. It also knows $\theta_t$, the model and
-        the protocol, because it chose them.
-      </p>
-      <p class="fragment" data-fig-step="2">
-        So it can guess a record and compute the submission that guess would produce.
-      </p>
-    </div>
-    <div>
-      <p class="fragment" data-fig-step="3">
-        Then it minimises the distance between the two submissions, over the guess.
-      </p>
-      <p class="fragment note" data-fig-step="4">
-        Reconstruction attacks <span class="hint">Zhu et al., 2019</span> and
-        membership inference <span class="hint">Shokri et al., 2017</span> are
-        exactly this, at scale.
-      </p>
-    </div>
+  <p style="margin:-8px 0 0;">The shared parameters are a known function of the records. The server can invert it.</p>
+  <div class="fig" data-figure="reconstruction" style="max-width:1180px; margin:0 auto;"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <p class="fragment" data-fig-step="3" style="display:none"></p>
+  <p class="fragment" data-fig-step="4" style="display:none"></p>
+  <div class="consequence fragment" style="margin-top:4px;">
+    <div class="tag">Next project</div>
+    <div class="bd">Data reconstruction attacks on SPDNet. Visiting researcher with Estelle Massart, UCLouvain, early 2027.</div>
   </div>
   <aside class="notes">
-    L'optimisation tourne vraiment. Cliquer sur "new record" pour la relancer sur un
-    autre enregistrement. Rien ici n'est propre à SPDNet, seule compte le fait que
-    la carte enregistrement vers soumission soit connue et différentiable.
+    Data reconstruction, Zhu et al. 2019: the server knows the model, theta_t and
+    the protocol, so it guesses a record and matches the submission it would
+    produce. Membership inference works the same way. For SPDNet this is open:
+    that is the project with Estelle Massart.
   </aside>
 </section>
 
-<!-- ═══════════ Threat model ═══════════ -->
+<!-- ═══════════ Record-level adjacency ═══════════ -->
 <section>
-  <h2>Threat model</h2>
-  <div class="cols w64" style="gap:36px; align-items:center;">
-    <div class="fig" data-figure="threat-model"></div>
-    <div>
-      <p>The server follows the protocol exactly. It simply keeps everything it sees.</p>
-      <p class="fragment" data-fig-step="1">Honest, and curious.</p>
-      <p class="fragment" data-fig-step="2">
-
-      </p>
-      <div class="block fragment" data-fig-step="3">
-        $\mathcal{V}_T=\bigl(\{(\theta_t,S_t,\{\Delta^{(i)}\}_{i\in S_t})\}_{t=0}^{T-1},\theta_T\bigr)$
-      </div>
-      <p class="note fragment">
-
-      </p>
-    </div>
+  <h2>What we protect: one record</h2>
+  <div class="fig" data-figure="adjacency" style="--fig-ar:1160/520; max-width:1100px; margin:0 auto;"></div>
+  <p class="fragment" data-fig-step="1" style="display:none"></p>
+  <p class="fragment" data-fig-step="2" style="display:none"></p>
+  <p class="fragment" data-fig-step="3" style="display:none"></p>
+  <div class="consequence fragment" style="margin-top:10px;">
+    <div class="tag">Record-adjacent databases</div>
+    <div class="bd">$D\bowtie D'$: one client's dataset differs by a single substituted trial. Everything else is equal.</div>
   </div>
   <aside class="notes">
-    Insister: les données ne bougent jamais, et pourtant la pile de messages grandit.
-    C'est elle qu'il faut protéger.
+    The adversary is the honest but curious server: it follows the protocol and
+    keeps every message. Click a cell to change the substituted record.
   </aside>
 </section>
 
-<!-- ═══════════ Record-level ═══════════ -->
-<section>
-<h2>Protecting records</h2>
-<div class="fig" data-figure="adjacency"
-     style="--fig-ar:1160/520; max-width:1060px; margin:0 auto;"></div>
-<div class="cols" style="gap:44px; margin-top:14px;">
-  <div>
-    <p class="fragment" data-fig-step="1">
-      Two databases over the same cohort of clients.
-    </p>
-    <p class="fragment" data-fig-step="2">
-      <strong>Record-adjacent</strong>, $D\bowtie D'$: one client's dataset differs
-      by a single substituted record.
-    </p>
-  </div>
-  <div>
-    <p class="fragment" data-fig-step="3">
-      Everything else is untouched, including the other clients.
-    </p>
-  </div>
-</div>
-<aside class="notes">
-    Cliquer sur n'importe quelle case pour changer l'enregistrement substitué.
-    Mentionner que les jeux locaux sont supposés disjoints.
-</aside>
-</section>
 <!-- ═══════════ Differential privacy ═══════════ -->
 <section>
-<h2>Differential privacy</h2>
+  <h2>Differential privacy <span class="hint">Dwork et al., 2006</span></h2>
 
-<div class="block" style="margin:-6px 0 10px;">
-  <div class="block-title">$(\varepsilon,\delta)$-DP
-    <span class="hint" style="float:none; font-weight:400;">(Dwork et al., 2006)</span>
-  </div>
-  A randomised $\mathcal{A}$ is $(\varepsilon,\delta)$-DP if, for every
-  record-adjacent pair $D\bowtie D'$ and every measurable set $E$,
-  $$\Pr\bigl(\mathcal{A}(D)\in E\bigr)\le
-    e^{\varepsilon}\,\Pr\bigl(\mathcal{A}(D')\in E\bigr)+\delta .$$
-</div>
-
-<div class="cols w46" style="gap:36px; align-items:center;">
-  <div>
-    <p class="fragment" data-fig-step="1">
-      $E$: any set of outcomes the server may test.
-    </p>
-    <p class="fragment" data-fig-step="2">
-      Target: the whole transcript $\mathcal{V}_T$.
-    </p>
-
+  <div class="block" style="margin:-6px 0 14px;">
+    <div class="block-title">$(\varepsilon,\delta)$-DP</div>
+    A randomised algorithm $\mathcal{A}$ is $(\varepsilon,\delta)$-DP if, for all $D\bowtie D'$ and every set $E$ of outputs,
+    $$\Pr\bigl(\mathcal{A}(D)\in E\bigr)\le e^{\varepsilon}\,\Pr\bigl(\mathcal{A}(D')\in E\bigr)+\delta .$$
   </div>
 
-  <div class="fig" data-figure="tradeoff"></div>
-</div>
-
-<aside class="notes">
-  Déplacer E à la souris, l'inégalité tient partout. Baisser le bruit: les deux
-  nuages se séparent et on trouve une région où elle casse.
-</aside>
-</section>
-<!-- ═══════════ The mechanism: Euclidean═══════════ -->
-<section>
-  <h2>Gradient privatisation in Euclidean spaces</h2>
-
-  <div class="cols w64" style="gap:30px; align-items:center;">
+  <div class="cols w46" style="gap:36px; align-items:center;">
     <div>
-      <div class="fig" data-figure="clip-noise"></div>
-    </div>
-
-    <div>
-      <div class="method fragment" data-fig-step="1">
-        <div class="nm">minibatch gradient</div>
-        <div class="fm">
-          $\displaystyle \widehat{\nabla} f(x,\mathcal{B})
-            =\frac1B\sum_{z\in\mathcal{B}}\nabla f(x,z)$
-        </div>
+      <div class="epsdelta fragment" data-fig-step="1">
+        <div class="sym">$\varepsilon$</div>
+        <div><strong>How much one trial can change what the server sees.</strong>
+          The probabilities of any outcome differ by a factor $e^{\varepsilon}$ at most.
+          Small $\varepsilon$: strong privacy.</div>
       </div>
-
-      <div class="method fragment" data-fig-step="2">
-        <div class="nm">clipped</div>
-        <div class="fm">
-          $\displaystyle \widehat{\nabla}^{C} f(x,\mathcal{B})
-            =\frac1B\sum_{z\in\mathcal{B}}
-             \textcolor{#009E73}{\operatorname{clip}_C}\bigl(\nabla f(x,z)\bigr)$
-        </div>
-              <p class="figcap" data-fig-step="2">
-        $\textcolor{#009E73}{\operatorname{clip}_C}(v)
-          =v\,\min\bigl(1,\,C/\lVert v\rVert\bigr)$
+      <div class="epsdelta fragment" data-fig-step="2">
+        <div class="sym">$\delta$</div>
+        <div><strong>The probability that this bound fails.</strong>
+          Taken far below one over the number of trials, here $\delta=10^{-5}$.</div>
+      </div>
+      <p class="fragment note" data-fig-step="3" style="margin-top:14px;">
+        Output: the whole transcript of the server, every round.
       </p>
-        <div class="cm">
-          If $\mathcal{B}'$ replaces $z$ by $z'$, then
-          $$\bigl\lVert\widehat{\nabla}^{C} f(x,\mathcal{B})
-            -\widehat{\nabla}^{C} f(x,\mathcal{B}')\bigr\rVert\le\frac{2C}{B}$$
-          whatever the two records are.
-        </div>
-      </div>
-
-      <div class="method fragment" data-fig-step="3">
-        <div class="nm">privatised</div>
-        <div class="fm">
-          $\displaystyle \textcolor{#6B3FA0}{\tilde{\nabla} f(x,\mathcal{B})}
-            =\widehat{\nabla}^{C} f(x,\mathcal{B})
-             +\mathcal{N}\!\Bigl(0,\sigma^{2}I\Bigr)$
-        </div>
-      </div>
-
-      <div class="method fragment" data-fig-step="4">
-        <div class="nm">and so is the update</div>
-        <div class="fm">
-          $\displaystyle \theta_{s+1}\leftarrow\theta_s-\eta\,
-            \textcolor{#6B3FA0}{\tilde{\nabla} f(\theta_s,\mathcal{B}_s)}$
-        </div>
-        <div class="cm">
-          $\tau$ steps $\mapsto$ client $i$ submission $\Delta^{(i)}$. 
-        </div>
-      </div>
     </div>
+    <div class="fig" data-figure="tradeoff"></div>
   </div>
-
   <aside class="notes">
-    Premier temps: le gradient de minibatch usuel, rien de privé. Deuxième temps:
-    le clipping, et surtout la borne, qui est ce qui rend le bruit calibrable.
-    Troisième temps: le bruit, et les deux flèches qui sautent d'un tirage à l'autre.
+    Move the set E with the mouse: the inequality holds everywhere. Lower the
+    noise: the two clouds separate and the bound breaks somewhere.
   </aside>
 </section>
 
-<!-- ═══════════ The mechanism, on a manifold ═══════════ -->
+<!-- ═══════════ The mechanism ═══════════ -->
 <section>
-  <h2>The same mechanism, on a manifold</h2>
+  <h2>Privacy mechanism on a manifold <span class="hint">ambient operation, then projection</span></h2>
 
-  <div class="cols w46" style="gap:32px; align-items:center;">
-    <div>
-      <div class="method fragment" data-fig-step="1">
-        <div class="nm">the gradient is tangent</div>
-        <div class="fm">
-          $\operatorname{grad} f(\theta,z)\in T_\theta\mathcal{M}$
-        </div>
-      </div>
-
-      <div class="method fragment" data-fig-step="2">
-        <div class="nm">clipping, in the metric at θ</div>
-        <div class="fm">
-          $\displaystyle \operatorname{clip}^{\theta}_C(v)
-            =v\,\min\bigl(1,\,C/\lVert v\rVert_\theta\bigr)$
-        </div>
-        <div class="cm">
-          $$\bigl\lVert\widehat{\operatorname{grad}}^{C} f(\theta,\mathcal{B})
-            -\widehat{\operatorname{grad}}^{C} f(\theta,\mathcal{B}')\bigr\rVert_\theta
-            \le\frac{2C}{B}.$$
-        </div>
-      </div>
-
-      <div class="method fragment" data-fig-step="3">
-        <div class="nm">Tangent Gaussian noise</div>
-        <div class="cm">
-          $\langle\cdot,\cdot\rangle_\theta$- orthonormal basis of $T_\theta\mathcal{M}$:
-          $\bigl(E_1(\theta),\dots,E_d(\theta)\bigr)$ and draw
-          $$\xi=\sum_{k} w_k\,E_k(\theta), \quad w_k\overset{\text{iid}}{\sim}\mathcal{N}\bigl(0,\sigma^2\bigr)$$
-        </div>
-      </div>
-
-      <div class="method fragment" data-fig-step="4">
-        <div class="nm">privatised Riemannian gradient</div>
-        <div class="fm">
-          $\displaystyle \widetilde{\operatorname{grad}} f(\theta,\mathcal{B})
-            =\widehat{\operatorname{grad}}^{C} f(\theta,\mathcal{B})+\xi
-            \ \in T_\theta\mathcal{M}$
-        </div>
-      </div>
-    </div>
-
-    <div class="fig" data-figure="riem-clip-noise"></div>
-  </div>
-
-  <aside class="notes">
-    Point clé à faire passer en déplaçant theta: la boule de clipping change de forme,
-    parce que la norme dépend du point. La base orthonormée aussi, il faut la
-    recalculer à chaque theta.
-  </aside>
-</section>
-<!-- ═══════════ The proposed mechanism ═══════════ -->
-<section>
-  <h2>What we propose: ambient operation then projection </h2>
-
-  <p class="note" style="margin:-8px 0 8px;">
-    $\mathcal{M}$ is a <strong>compact submanifold</strong> of $\mathbb{R}^{d\times p}$,
-    carrying the <strong>inherited</strong> metric. .
+  <p class="note" style="margin:-8px 0 8px; font-size:22px;">
+    $\mathcal{M}$: a <strong>compact submanifold</strong> of $\mathbb{R}^{d\times p}$, with the induced metric.
   </p>
 
   <div class="cols w46" style="gap:32px; align-items:center;">
     <div>
       <div class="method fragment" data-fig-step="1">
-        <div class="nm">gradient</div>
-        <div class="fm">
-          $\operatorname{grad} f(\theta,z)=P_\theta\bigl(\nabla f(\theta,z)\bigr)$
-        </div>
+        <div class="nm">per-record gradient</div>
+        <div class="fm">$\operatorname{grad} f(\theta,z)=P_\theta\bigl(\nabla f(\theta,z)\bigr)$</div>
       </div>
-
       <div class="method fragment" data-fig-step="2">
-        <div class="nm">clipping</div>
-        <div class="fm">
-          $\lVert v\rVert_\theta=\lVert v\rVert$ for every $v\in T_\theta\mathcal{M}$
-        </div>
-        <div class="cm">
-          The clipping ball no longer
-          depends on $\theta$. 
-        </div>
-                <div class="cm">
-The Euclidean sensitivity $2C/B$ carries over unchanged.
-        </div>
+        <div class="nm">clipping, in the ambient norm</div>
+        <div class="fm">$\operatorname{clip}_C(v)=v\,\min\bigl(1,\,C/\lVert v\rVert\bigr)$</div>
+        <div class="cm">The clipping ball does not depend on $\theta$.</div>
       </div>
-
       <div class="method fragment" data-fig-step="3">
-        <div class="nm">noise</div>
-        <div class="fm">
-          $\xi=P_\theta(Z),\qquad Z\sim\mathcal{N}\bigl(0,\sigma^2 I\bigr)$
-        </div>
-        <div class="cm">
-          It coincides with the intrinsic
-          definition.
-        </div>
+        <div class="nm">noise, projected</div>
+        <div class="fm">$\xi=P_\theta(Z),\qquad Z\sim\mathcal{N}\bigl(0,\sigma^2 I\bigr)$</div>
       </div>
-
       <div class="method fragment" data-fig-step="4">
+        <div class="nm">privatised gradient</div>
         <div class="fm">
-          $\tilde g\gets\frac1B\sum_{\ell}
-            \operatorname{clip}_C\bigl(P\,\nabla f(\theta;z_{\ell})\bigr)
-            +P\,\xi,\quad \xi\sim\mathcal{N}(0,\sigma^2 I)$
+          $\tilde g\gets\frac1B\sum_{\ell}\operatorname{clip}_C\bigl(P_\theta\,\nabla f(\theta;z_{\ell})\bigr)+P_\theta Z$
         </div>
       </div>
     </div>
-
-    <div class="fig" data-figure="riem-proposed"></div>
+    <div class="fig" data-figure="riem-proposed" style="margin-top:60px; transform:scale(.86); transform-origin:50% 30%;"></div>
   </div>
-
   <aside class="notes">
-    Déplacer theta: la boule verte garde la même taille, contrairement à la slide
-    précédente. Compacité: elle garantit que la projection est bien définie et que
-    les quantités restent bornées.
+    Drag theta: the green ball keeps its size, the projection is the only
+    geometric operation. Compactness makes the projection well defined and the
+    quantities bounded.
   </aside>
 </section>

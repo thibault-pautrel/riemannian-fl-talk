@@ -9,129 +9,52 @@
       <div>A Riemannian architecture for covariance features</div>
     </div>
   </div>
-  <aside class="notes">
-    Retour au probleme, avec les outils en main.
-  </aside>
+  <aside class="notes">Back to the problem, with the tools in hand.</aside>
 </section>
+
 <!-- ═══════════ Where we stand ═══════════ -->
 <section>
   <h2>Where we stand</h2>
-
-  <div class="cols w64" style="gap:40px; align-items:center;">
+  <div class="cols w64" style="gap:56px; align-items:center;">
     <div>
-      <ol class="steps lg">
-        <li>
-          <span class="tt">The features are covariances</span>
-          <div class="dd">
-            One trial gives $\Sigma\in\mathcal{S}^{++}_C$.
-          </div>
-        </li>
-        <li class="fragment">
-          <span class="tt">Flattening ignores the constraint</span>
-          <div class="dd">
-            $\mathrm{vec}(\Sigma)$ or $\mathrm{Vech}(\Sigma)$ drop the positive
-            definiteness.
-          </div>
-        </li>
-        <li class="fragment">
-          <span class="tt">We now have the tools</span>
-          <div class="dd">
-            Tangent spaces, metrics, geodesics, retractions.
-          </div>
-        </li>
+      <ol class="steps lg onlytt">
+        <li><span class="tt">The features are covariance matrices $\Sigma\in\mathcal{S}^{++}_C$.</span></li>
+        <li class="fragment"><span class="tt">Flattening them ignores the positive definite constraint.</span></li>
+        <li class="fragment"><span class="tt">We now have the tools: tangent spaces, metrics, retractions.</span></li>
       </ol>
-
       <div class="consequence lg fragment">
         <div class="tag">Idea</div>
         <div class="bd">
-          Build the classifier as a <strong>Riemannian architecture</strong>,
-          acting on $\Sigma$ directly.
+          Build the classifier as a <strong>Riemannian architecture</strong>, acting on $\Sigma$ directly.
         </div>
       </div>
     </div>
-    <div class="fig" data-figure="spd-cone"></div>
+    <div class="fig" data-figure="cov-matrix"></div>
   </div>
-
   <aside class="notes">
-    Rappel court. Les covariances sont les features, elles vivent sur le cone.
-    Les aplatir perd la contrainte. On a maintenant la geometrie, donc on peut
-    construire une architecture qui respecte le cone.
+    Short recall. One trial gives one SPD matrix. Flattening loses the constraint.
+    We can now build a network that respects it.
   </aside>
 </section>
 
-<!-- ═══════════ S22 · SPDNet architecture ═══════════ -->
+<!-- ═══════════ SPDNet architecture ═══════════ -->
 <section>
-  <h2>SPDNet <span class="hint">Huang and Van Gool, 2017</span></h2>
+  <h2>SPDNet <span class="hint">Huang and Van Gool, 2017 &middot; batch norm: Brooks et al., 2019; Gallet et al.</span></h2>
   <div class="fig fig-wide" data-figure="spdnet-arch"></div>
   <p class="fragment" data-fig-step="1" style="display:none"></p>
   <p class="fragment" data-fig-step="2" style="display:none"></p>
   <p class="fragment" data-fig-step="3" style="display:none"></p>
   <p class="fragment" data-fig-step="4" style="display:none"></p>
+  <p class="fragment" data-fig-step="5" style="display:none"></p>
+  <p class="fragment" data-fig-step="6" style="display:none"></p>
   <aside class="notes">
-    Vue d'ensemble d'abord. Puis un zoom par couche. BiMap réduit la dimension,
-    ReEig rectifie le spectre, LogEig aplatit vers l'espace tangent en I.
-    Terminer en insistant : une seule couche porte des paramètres.
-  </aside>
-</section>
-
-<!-- ═══════════ S23 · What is optimised ═══════════ -->
-<section>
-  <h2>SPDNet: What is optimised?</h2>
-  <div class="cols" style="gap:64px; align-items:start;">
-    <div>
-      <div class="eyebrow lg">Layers without learnable parameters</div>
-      <div class="layercard lg fragment">
-        <div class="nm" style="color:#009E73;">ReEig</div>
-        <div class="ds">spectral rectification, a fixed map</div>
-      </div>
-      <div class="layercard lg fragment">
-        <div class="nm" style="color:#E69F00;">LogEig</div>
-        <div class="ds">tangent space at $I$, a fixed map</div>
-      </div>
-      <div class="layercard lg fragment">
-        <div class="nm">Vech</div>
-        <div class="ds">
-          upper triangle of the matrix, a fixed linear map into
-          $\mathbb{R}^{d_L(d_L+1)/2}$
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="eyebrow lg" style="color:var(--c1);">Parametrised layers</div>
-
-      <div class="layercard lg param fragment">
-        <div class="nm">BiMap<sub style="font-size:17px;color:var(--slate);">1..L</sub></div>
-        <div class="eq">$X_k = W_k\,X_{k-1}\,W_k^{\top}$</div>
-        <div class="ds">
-          $W_k\in\mathrm{St}(d_{k-1},d_k)$, orthonormal columns.
-          One weight per BiRe block, so $L$ of them.
-        </div>
-      </div>
-
-      <div class="layercard lg euclid fragment">
-        <div class="nm">Fully connected</div>
-        <div class="eq">
-          $\hat{y}=\mathrm{softmax}\bigl(\xi\,\mathrm{Vech}(X_L)+\beta\bigr)$
-        </div>
-        <div class="ds">
-          $\xi\in\mathbb{R}^{K\times d_L(d_L+1)/2}$ and $\beta\in\mathbb{R}^{K}$,
-          free parameters with no constraint.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="consequence lg fragment">
-    <div class="tag">Consequence</div>
-    <div class="bd">
-      Two optimisers in the same model. <strong>Riemannian</strong> on Stiefel for the
-      $W_k$, and <strong>plain Euclidean</strong> for $\xi$ and $\beta$.
-    </div>
-  </div>
-
-  <aside class="notes">
-    Dire que c'est le theta de la section suivante et qu'il vit en partie sur M.
-    Le fait qu'une partie des paramètres soit euclidienne comptera pour la suite.
+    Overview first, and the size track under it: BiMap is the only layer that
+    shrinks the matrix, Vech turns it into a vector, the FC layer maps it to K
+    scores. Then one click per layer.
+    1 BiMap, the weight lives on Stiefel. 2 ReEig, a ReLU on the eigenvalues.
+    3 Riemannian batch norm, recentres each batch at the identity.
+    4 LogEig and Vech, back to a vector space. 5 The FC layer, Euclidean.
+    6 Back to the overview. Learnable: W on Stiefel, the batch-norm bias, and the
+    Euclidean head. Keep this in mind for the next section.
   </aside>
 </section>
