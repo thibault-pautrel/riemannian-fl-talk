@@ -3,30 +3,26 @@
   <h2>Privacy guarantee <span class="hint">record level, $\mu$-GDP, then $(\varepsilon,\delta)$</span></h2>
 
   <div class="block lg" style="margin-top:0;">
-    <div class="block-title">Closed form, independent of the geometry</div>
     The same guarantee holds for every compact submanifold, every aggregation rule and every local optimiser.
   </div>
 
   <div class="rate" style="margin-top:22px; font-size:30px; text-align:center;">
-    $\displaystyle \mu_{\mathrm{tot}}=\frac{2C\sqrt{T\tau}}{m_\star\,\sigma}\bigl(1+O(\mu_0)\bigr)$
+    $(\varepsilon,\delta)$ to $\mu$-GDP (small $\mu$ means strong privacy) 
+    $$\displaystyle \mu \approx \frac{2C\sqrt{T\tau}}{m_\star\,\sigma}$$
   </div>
 
   <div class="terms lg" style="margin-top:22px;">
     <div class="term fragment">
       <div class="nm">Grows as $\sqrt{T\tau}$</div>
-      <div class="ds">Every local step is a release.</div>
     </div>
     <div class="term fragment">
       <div class="nm">Only $C/\sigma$ matters</div>
-      <div class="ds">Clipping threshold over noise level.</div>
     </div>
     <div class="term fragment">
       <div class="nm">Set by the smallest client</div>
-      <div class="ds">$m_\star$: its number of records, through its subsampling rate.</div>
     </div>
     <div class="term fragment">
-      <div class="nm">Less noise than PriRFed</div>
-      <div class="ds">PriRFed needs 5 to 6 times more noise for the same $\varepsilon=20$.</div>
+      <div class="nm">Less noise than existing literature.</div>
     </div>
   </div>
 

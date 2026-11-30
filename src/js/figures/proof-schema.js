@@ -122,16 +122,13 @@ export default function proofSchema(el) {
   const CARDS = [
     { at: 1, color: SLATE, tag: 'sensitivity', title: 'Clipping',
       eq: '$\\Delta=2C/B$',
-      body: "Each clipped per-sample gradient has norm at most $C$, and the induced " +
-            "metric makes the tangent norm the ambient one, so " +
-            "$\\bigl\\lVert\\widehat{\\operatorname{grad}}^{C}\\!f(\\theta,\\mathcal{B})" +
+      body: "$\\bigl\\lVert\\widehat{\\operatorname{grad}}^{C}\\!f(\\theta,\\mathcal{B})" +
             "-\\widehat{\\operatorname{grad}}^{C}\\!f(\\theta,\\mathcal{B}')" +
             "\\bigr\\rVert_\\theta\\le\\tfrac{2C}{B}$.",
       pos: { left: '2%', top: '3%', width: '31%' } },
     { at: 2, color: KEY, tag: 'f-DP calculus', title: 'Gaussian mechanism',
       eq: '$\\Theta+\\xi$ is $(\\Delta/\\sigma)$-GDP',
-      body: 'The budget is settled on the <em>ambient</em> release, with ' +
-            '$\\mu_0=\\Delta/\\sigma=2C/(B\\sigma)$.',
+      body: '$\\mu_0=\\Delta/\\sigma=2C/(B\\sigma)$.',
       pos: { left: '35%', top: '3%', width: '30%' } },
     { at: 3, color: KEY, tag: 'f-DP calculus', title: 'Post-processing',
       eq: '$P_x(\\Theta+\\xi)=\\Theta+P_x\\xi$',
@@ -144,15 +141,12 @@ export default function proofSchema(el) {
             'replacement and never released, so it amplifies the budget.',
       pos: { left: '67%', top: '26%', width: '31%' } },
     { at: 5, color: NAVY, tag: 'f-DP calculus', title: 'Adaptive composition',
-      eq: '$f^{\\otimes T\\tau}$',
-      body: 'The other clients hold disjoint data, so their releases are ' +
-            '$\\mathrm{Id}$-DP and drop out: the number $k$ of participants never ' +
-            'appears.',
+      eq: '',
+      body: '',
       pos: { left: '67%', top: '26%', width: '31%' } },
     { at: 6, color: OURS, tag: 'ours', title: 'Geometry-free reduction',
       eq: '$\\mathcal{M},\\Pi,\\mathrm{Agg},\\mathrm{Opt}\\subset\\Psi$',
-      body: 'The transcript is rebuilt from $\\mathcal{R}$ and $\\Gamma$ by fixed, ' +
-            'data-independent operations, so none of them enters the budget.',
+      body: "",
       pos: { left: '67%', top: '26%', width: '31%' } },
     { at: 7, color: NAVY, tag: 'readout', title: 'Back to $(\\varepsilon,\\delta)$',
       eq: '$\\delta_{G_\\mu}(\\varepsilon)=\\Phi\\bigl(\\tfrac{\\mu}{2}-\\tfrac{\\varepsilon}{\\mu}\\bigr)' +

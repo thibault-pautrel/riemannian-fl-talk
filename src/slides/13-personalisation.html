@@ -6,7 +6,7 @@
     <div class="kicker">Section 5</div>
     <h1 style="margin-top:28px;">Personalised<br>federated learning</h1>
     <div class="meta">
-      <div>One client is one subject, and subjects differ strongly</div>
+      <div>How to deal with client distribution heterogeneity?</div>
     </div>
   </div>
   <aside class="notes">
@@ -22,7 +22,7 @@
   <p class="fragment" data-fig-step="1" style="display:none"></p>
   <div class="consequence fragment" style="margin-top:20px;">
     <div class="tag">Communication</div>
-    <div class="bd">Personalised FL sends 61%, 55% and 21% fewer parameters per round on our three datasets.</div>
+    <div class="bd">Personalised FL sends  fewer parameters per round.</div>
   </div>
   <aside class="notes">
     SPDNet without batch norm. Standard FL: the Stiefel weights and the head are
@@ -74,7 +74,7 @@
   <p class="fragment" data-fig-step="2" style="display:none"></p>
   <div class="consequence fragment" style="margin-top:6px;">
     <div class="tag">Conclusion</div>
-    <div class="bd">Personalisation yields better performance: personalised SPDNet converges in 150 to 270 rounds, against 600 to 810 for standard FL.</div>
+    <div class="bd">Personalisation yields higher and faster convergence than standard FL.</div>
   </div>
   <aside class="notes">
     Dashed line: centralised. Standard FL first, then personalised. For SPDNet
@@ -85,7 +85,7 @@
 
 <!-- ═══════════ Batch norm, the question ═══════════ -->
 <section>
-  <h2>Role of batch norm <span class="hint">personalised FL only &middot; SPDNet</span></h2>
+  <h2>Role of batch norm <span class="hint">personalised FL only &middot; SPDNet (work in progress)</span></h2>
   <div class="fig fig-wide" data-figure="fl-scenarios-bn" style="margin-top:4px;"></div>
   <div class="consequence fragment" style="margin-top:22px;">
     <div class="tag">Question</div>
